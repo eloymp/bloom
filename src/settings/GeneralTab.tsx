@@ -2,7 +2,6 @@ import { t, useTranslation, LOCALES, type LanguageSetting } from "../i18n";
 import { useState } from "react";
 import {
 	Power,
-	Download,
 	Clock,
 	BatteryWarning,
 	RefreshCw,
@@ -19,8 +18,6 @@ interface GeneralTabProps {
 	toggleAutostart: () => void;
 	timeFormat24h: boolean;
 	toggleTimeFormat24h: () => void;
-	showUpdateIndicator: boolean;
-	toggleUpdateIndicator: () => void;
 	lowBatteryThreshold: number;
 	handleThresholdChange: (val: number) => void;
 	restartBloom: () => void;
@@ -36,8 +33,6 @@ export function GeneralTab({
 	handleLanguageChange,
 	timeFormat24h,
 	toggleTimeFormat24h,
-	showUpdateIndicator,
-	toggleUpdateIndicator,
 	lowBatteryThreshold,
 	handleThresholdChange,
 	restartBloom,
@@ -79,18 +74,6 @@ export function GeneralTab({
 				>
 					<label className="toggle-switch">
 						<input type="checkbox" checked={autostart} onChange={toggleAutostart} />
-						<span className="slider"></span>
-					</label>
-				</SettingRow>
-
-				<SettingRow
-					previewId="update-indicator"
-					icon={Download}
-					label={t("settings.general.updateIndicator")}
-					desc={t("settings.general.updateIndicatorDesc")}
-				>
-					<label className="toggle-switch">
-						<input type="checkbox" checked={showUpdateIndicator} onChange={toggleUpdateIndicator} />
 						<span className="slider"></span>
 					</label>
 				</SettingRow>

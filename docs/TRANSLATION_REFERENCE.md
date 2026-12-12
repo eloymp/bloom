@@ -14,8 +14,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `common.cancel` | Cancel |
-| `common.dismiss` | Dismiss |
-| `common.learnMore` | Learn more |
 | `common.remove` | Remove |
 | `common.swapSide` | Swap side |
 | `common.left` | Left |
@@ -66,10 +64,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.groups.display` | Display |
 | `settings.groups.dock` | Dock |
 | `settings.groups.notch` | Notch |
-| `settings.groups.weather` | Weather |
 | `settings.groups.widgets` | Widgets |
 | `settings.groups.overlays` | Overlays |
-| `settings.groups.updates` | Software Updates |
 | `settings.groups.data` | Data |
 
 ## Settings → General
@@ -81,8 +77,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.general.languageSystem` | System default |
 | `settings.general.launchAtLogin` | Launch at Login |
 | `settings.general.launchAtLoginDesc` | Open Bloom automatically |
-| `settings.general.updateIndicator` | Update Indicator |
-| `settings.general.updateIndicatorDesc` | Show green dot when update available |
 | `settings.general.time24h` | 24-Hour Time |
 | `settings.general.time24hDesc` | Use 24-hour clock format |
 | `settings.general.lowBattery` | Low Battery Alert |
@@ -171,16 +165,11 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.notch.ambienceDesc` | Colored glow behind expanded album art |
 | `settings.notch.compactGlow` | Compact Glow |
 | `settings.notch.compactGlowDesc` | Glow around collapsed thumbnail |
-| `settings.notch.weather` | Weather Status |
-| `settings.notch.weatherAuto` | Auto-detect location |
-| `settings.notch.cityPlaceholder` | Search city... |
-| `settings.notch.cityClear` | Clear city |
 
 ## Settings → Widgets
 
 | Reference key | English text |
 | --- | --- |
-| `settings.widgets.weather` | Weather |
 | `settings.widgets.battery` | Battery |
 | `settings.widgets.cpu` | CPU |
 | `settings.widgets.ram` | RAM |
@@ -209,17 +198,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.about.by` | by |
 | `settings.about.basedOn` | Based on Bloom by Sehajveer Singh (GPLv3). |
 | `settings.about.authorTitle` | Eloy Manzano on GitHub |
-| `settings.about.checking` | Checking... |
-| `settings.about.available` | Update Available (v{{version}}) |
-| `settings.about.upToDate` | Bloom is up to date |
-| `settings.about.downloading` | Downloading Update... |
-| `settings.about.installing` | Installing... |
-| `settings.about.noUpdates` | No updates found |
-| `settings.about.check` | Check for Updates |
-| `settings.about.installDesc` | Click to install and restart |
-| `settings.about.currentVersion` | Currently running v{{version}} |
-| `settings.about.autoUpdate` | Auto Update |
-| `settings.about.autoUpdateDesc` | Update automatically on startup |
 | `settings.about.export` | Export Settings |
 | `settings.about.exporting` | Exporting... |
 | `settings.about.exported` | Exported! |
@@ -306,12 +284,10 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 
 | Reference key | English text |
 | --- | --- |
-| `notch.status.weatherTooltip` | {{condition}} — {{city}} |
 | `notch.status.cpuUsage` | CPU Usage |
 | `notch.status.ramUsage` | RAM Usage |
 | `notch.status.freeDiskSpace` | Free Disk Space |
 | `notch.status.networkSpeed` | Network Speed |
-| `notch.status.updateAvailable` | Update Available |
 | `notch.status.lowBattery` | Low Battery |
 | `notch.status.charging` | Charging |
 | `notch.status.onBattery` | On Battery |
@@ -386,25 +362,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `notch.system.active` | Active |
 | `notch.system.busy` | Busy |
 
-## Weather → Conditions
-
-| Reference key | English text |
-| --- | --- |
-| `weather.conditions.clear` | Clear |
-| `weather.conditions.mostlyClear` | Mostly Clear |
-| `weather.conditions.partlyCloudy` | Partly Cloudy |
-| `weather.conditions.overcast` | Overcast |
-| `weather.conditions.fog` | Foggy |
-| `weather.conditions.drizzle` | Drizzle |
-| `weather.conditions.freezingDrizzle` | Freezing Drizzle |
-| `weather.conditions.rain` | Rainy |
-| `weather.conditions.freezingRain` | Freezing Rain |
-| `weather.conditions.snow` | Snowy |
-| `weather.conditions.showers` | Rain Showers |
-| `weather.conditions.snowShowers` | Snow Showers |
-| `weather.conditions.thunderstorm` | Stormy |
-| `weather.conditions.unknown` | Unknown |
-
 ## Overlays → Volume
 
 | Reference key | English text |
@@ -415,14 +372,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `overlay.volume.loading` | Loading... |
 | `overlay.volume.sessionsError` | Couldn't read audio sessions |
 | `overlay.volume.noApps` | No apps with audio |
-
-## Overlays → Update
-
-| Reference key | English text |
-| --- | --- |
-| `overlay.update.checking` | Checking for updates... |
-| `overlay.update.downloading` | Downloading update... {{percent}}% |
-| `overlay.update.installing` | Installing update... |
 
 ## Notch and system controls
 
@@ -564,7 +513,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.onboarding.customCurrent` | Custom (current) |
 | `ui.onboarding.adaptiveColor` | Adaptive Color |
 | `ui.onboarding.startWithWindows` | Start with Windows |
-| `ui.onboarding.automaticUpdates` | Automatic updates |
 | `ui.onboarding.gettingThingsReady` | Getting things ready… |
 | `ui.onboarding.stepValue1OfValue2` | Step {{value1}} of {{value2}} |
 | `ui.onboarding.previousStep` | Previous step |
@@ -723,7 +671,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | Reference key | English text |
 | --- | --- |
 | `ui.featurePreview.clock` | Clock |
-| `ui.featurePreview.timeFormatAndUpdateStatusAsTheyAppearInThe` | Time format and update status as they appear in the notch. |
+| `ui.featurePreview.timeFormatAsItAppearsInTheNotch` | Time format as it appears in the notch. |
 | `ui.featurePreview.batteryAlert` | Battery alert |
 | `ui.featurePreview.theAlertThresholdControlsWhenTheLowBatteryPulseAppears` | The alert threshold controls when the low-battery pulse appears. |
 | `ui.featurePreview.yourCurrentThemeAppliedToBloomSActualNotchAnd` | Your current theme applied to Bloom's actual notch and dock surfaces. |
@@ -740,7 +688,6 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.featurePreview.flashDrive` | Flash drive |
 | `ui.featurePreview.pluggedIn` | Plugged in |
 | `ui.featurePreview.sampleAudioVisualizer` | Sample audio visualizer |
-| `ui.featurePreview.updateIndicator` | Update indicator |
 | `ui.featurePreview.collapseNotch` | Collapse notch |
 | `ui.featurePreview.openPlayer` | Open player |
 | `ui.featurePreview.sampleVolumeMixer` | Sample volume mixer |
@@ -843,7 +790,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `ui.settings.shapeTheTaskbarReplacementAroundYourWorkflow` | Shape the taskbar replacement around your workflow. |
 | `ui.settings.keepQuickControlsVisibleOnlyWhenYouNeedThem` | Keep quick controls visible only when you need them. |
 | `ui.settings.connectYourAppsAndServicesToBloom` | Connect your apps and services to Bloom. |
-| `ui.settings.versionUpdatesAndYourSettingsData` | Version, updates and your settings data. |
+| `ui.settings.versionAndYourSettingsData` | Version and your settings data. |
 | `ui.settings.makeItYours` | Make it yours |
 | `ui.settings.changesCouldNotBeSavedYourSavedSettingsHaveBeen` | Changes could not be saved. Your saved settings have been restored. |
 | `ui.settings.dismissSaveError` | Dismiss save error |
@@ -870,10 +817,10 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `preview.on` | on |
 | `preview.off` | off |
 | `preview.remembered` | remembered |
-| `preview.clock` | {{format}} · Launch at login {{autostart}} · Update available: dot {{indicator}} |
+| `preview.clock` | {{format}} · Launch at login {{autostart}} |
 | `preview.battery` | Sample battery: 15% · Alert threshold: {{threshold}}% |
 | `preview.theme` | {{theme}} theme · {{opacity}}% opacity · {{scale}}% scale · Screen corners {{corners}} |
-| `preview.resting` | {{mode}} mode · {{visibility}} · Weather {{weather}} · Panel {{panel}} |
+| `preview.resting` | {{mode}} mode · {{visibility}} · Panel {{panel}} |
 | `preview.edgeDelay` | Edge delay {{delay}}ms |
 | `preview.music` | Music mode {{enabled}} · Compact {{compact}} · Saved layout: {{layout}} · Glow {{glow}} |
 | `preview.dock` | {{mode}} · Icon only {{icons}} · Extras {{position}} · Previews {{previews}} |

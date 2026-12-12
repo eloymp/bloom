@@ -19,7 +19,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-	CloudSun,
 	BatteryFull,
 	Cpu,
 	MemoryStick,
@@ -46,7 +45,6 @@ interface WidgetDef {
 }
 
 const WIDGET_DEFS: WidgetDef[] = [
-	{ id: "weather", labelKey: "settings.widgets.weather", icon: CloudSun, color: "#60a5fa" },
 	{ id: "battery", labelKey: "settings.widgets.battery", icon: BatteryFull, color: "#4ade80" },
 	{ id: "cpu", labelKey: "settings.widgets.cpu", icon: Cpu, color: "#f97316" },
 	{ id: "ram", labelKey: "settings.widgets.ram", icon: MemoryStick, color: "#a78bfa" },
@@ -55,9 +53,16 @@ const WIDGET_DEFS: WidgetDef[] = [
 ];
 
 const DEFAULT_CONFIG: WidgetConfig = {
-	left: ["weather"],
+	left: [],
 	right: ["battery"]
 };
+
+/** Drops widget ids this build doesn't know (for example from an imported settings file). */
+function knownWidgets(config: WidgetConfig | undefined): WidgetConfig {
+	if (!config) return DEFAULT_CONFIG;
+	const known = (ids: string[]) => ids.filter((id) => WIDGET_DEFS.some((w) => w.id === id));
+	return { left: known(config.left), right: known(config.right) };
+}
 
 const MAX_PER_ZONE = 2;
 
@@ -203,12 +208,12 @@ interface StatusWidgetConfigProps {
 }
 
 export function StatusWidgetConfig({ value, onChange }: StatusWidgetConfigProps) {
-	const [config, setConfig] = useState<WidgetConfig>(() => value || DEFAULT_CONFIG);
+	const [config, setConfig] = useState<WidgetConfig>(() => knownWidgets(value));
 	const [activeId, setActiveId] = useState<string | null>(null);
 	const draggedFromZone = useRef<"left" | "right" | null>(null);
 
 	useEffect(() => {
-		setConfig(value || DEFAULT_CONFIG);
+		setConfig(knownWidgets(value));
 	}, [value]);
 
 	const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));

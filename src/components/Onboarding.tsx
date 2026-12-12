@@ -518,17 +518,6 @@ export function Onboarding({
 										/>
 										<span className="onboarding-toggle" aria-hidden="true" />
 									</label>
-									<label>
-										<span>{t("ui.onboarding.automaticUpdates")}</span>
-										<input
-											type="checkbox"
-											role="switch"
-											disabled={busy}
-											checked={choices.autoUpdate}
-											onChange={(event) => void changeChoice("autoUpdate", event.target.checked)}
-										/>
-										<span className="onboarding-toggle" aria-hidden="true" />
-									</label>
 								</div>
 							)}
 							{!choices && !error && (

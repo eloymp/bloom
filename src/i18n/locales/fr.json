@@ -1,8 +1,6 @@
 {
   "common": {
     "cancel": "Annuler",
-    "dismiss": "Fermer",
-    "learnMore": "En savoir plus",
     "remove": "Supprimer",
     "swapSide": "Changer de côté",
     "left": "Gauche",
@@ -37,10 +35,8 @@
       "display": "Affichage",
       "dock": "Dock",
       "notch": "Notch",
-      "weather": "Météo",
       "widgets": "Widgets",
       "overlays": "Affichages à l’écran",
-      "updates": "Mises à jour logicielles",
       "data": "Données"
     },
     "general": {
@@ -49,8 +45,6 @@
       "languageSystem": "Langue du système",
       "launchAtLogin": "Lancer au démarrage de Windows",
       "launchAtLoginDesc": "Ouvrir Bloom automatiquement",
-      "updateIndicator": "Indicateur de mise à jour",
-      "updateIndicatorDesc": "Afficher un point vert quand une mise à jour est disponible",
       "time24h": "Format 24 heures",
       "time24hDesc": "Afficher l’heure sur 24 heures",
       "lowBattery": "Alerte de batterie faible",
@@ -127,14 +121,9 @@
       "ambience": "Halo d’ambiance",
       "ambienceDesc": "Halo coloré derrière la pochette agrandie",
       "compactGlow": "Halo compact",
-      "compactGlowDesc": "Halo autour de la pochette en mode réduit",
-      "weather": "Météo",
-      "weatherAuto": "Détecter automatiquement la position",
-      "cityPlaceholder": "Rechercher une ville...",
-      "cityClear": "Effacer la ville"
+      "compactGlowDesc": "Halo autour de la pochette en mode réduit"
     },
     "widgets": {
-      "weather": "Météo",
       "battery": "Batterie",
       "cpu": "CPU",
       "ram": "RAM",
@@ -156,17 +145,6 @@
       "madeWith": "Fait avec",
       "by": "par",
       "authorTitle": "Eloy Manzano sur GitHub",
-      "checking": "Vérification...",
-      "available": "Mise à jour disponible (v{{version}})",
-      "upToDate": "Bloom est à jour",
-      "downloading": "Téléchargement de la mise à jour...",
-      "installing": "Installation...",
-      "noUpdates": "Aucune mise à jour trouvée",
-      "check": "Rechercher des mises à jour",
-      "installDesc": "Cliquez pour installer et redémarrer",
-      "currentVersion": "Version actuelle : v{{version}}",
-      "autoUpdate": "Mise à jour automatique",
-      "autoUpdateDesc": "Mettre à jour automatiquement au démarrage",
       "export": "Exporter les paramètres",
       "exporting": "Exportation...",
       "exported": "Exporté !",
@@ -221,12 +199,10 @@
   },
   "notch": {
     "status": {
-      "weatherTooltip": "{{condition}} — {{city}}",
       "cpuUsage": "Utilisation du CPU",
       "ramUsage": "Utilisation de la RAM",
       "freeDiskSpace": "Espace disque libre",
       "networkSpeed": "Vitesse du réseau",
-      "updateAvailable": "Mise à jour disponible",
       "lowBattery": "Batterie faible",
       "charging": "En charge",
       "onBattery": "Sur batterie"
@@ -273,24 +249,6 @@
       "brightness": "Luminosité"
     }
   },
-  "weather": {
-    "conditions": {
-      "clear": "Dégagé",
-      "mostlyClear": "Plutôt dégagé",
-      "partlyCloudy": "Partiellement nuageux",
-      "overcast": "Couvert",
-      "fog": "Brouillard",
-      "drizzle": "Bruine",
-      "freezingDrizzle": "Bruine verglaçante",
-      "rain": "Pluvieux",
-      "freezingRain": "Pluie verglaçante",
-      "snow": "Neigeux",
-      "showers": "Averses",
-      "snowShowers": "Averses de neige",
-      "thunderstorm": "Orageux",
-      "unknown": "Inconnu"
-    }
-  },
   "overlay": {
     "volume": {
       "mute": "Couper le son",
@@ -299,11 +257,6 @@
       "loading": "Chargement...",
       "sessionsError": "Impossible de lire les sessions audio",
       "noApps": "Aucune app ne diffuse de son"
-    },
-    "update": {
-      "checking": "Recherche de mises à jour...",
-      "downloading": "Téléchargement de la mise à jour... {{percent}} %",
-      "installing": "Installation de la mise à jour..."
     }
   },
   "ui": {
@@ -429,7 +382,6 @@
       "customCurrent": "Personnalisé (actuel)",
       "adaptiveColor": "Couleur adaptative",
       "startWithWindows": "Démarrer avec Windows",
-      "automaticUpdates": "Mises à jour automatiques",
       "gettingThingsReady": "Préparation…",
       "stepValue1OfValue2": "Étape {{value1}} sur {{value2}}",
       "previousStep": "Étape précédente",
@@ -560,7 +512,7 @@
     },
     "featurePreview": {
       "clock": "Horloge",
-      "timeFormatAndUpdateStatusAsTheyAppearInThe": "Format de l’heure et état des mises à jour tels qu’ils apparaissent dans le Notch.",
+      "timeFormatAsItAppearsInTheNotch": "Format de l’heure tel qu’il apparaît dans le Notch.",
       "batteryAlert": "Alerte de batterie",
       "theAlertThresholdControlsWhenTheLowBatteryPulseAppears": "Le seuil d’alerte détermine à quel niveau de batterie l’indicateur se met à clignoter.",
       "yourCurrentThemeAppliedToBloomSActualNotchAnd": "Votre thème actuel appliqué au Notch et au Dock de Bloom.",
@@ -576,7 +528,6 @@
       "flashDrive": "Clé USB",
       "pluggedIn": "Branché",
       "sampleAudioVisualizer": "Visualiseur audio d’exemple",
-      "updateIndicator": "Indicateur de mise à jour",
       "collapseNotch": "Réduire le Notch",
       "openPlayer": "Ouvrir le lecteur",
       "sampleVolumeMixer": "Exemple de mélangeur de volume",
@@ -655,7 +606,7 @@
       "shapeTheTaskbarReplacementAroundYourWorkflow": "Adaptez le Dock à votre façon de travailler.",
       "keepQuickControlsVisibleOnlyWhenYouNeedThem": "Affichez les commandes rapides seulement quand vous en avez besoin.",
       "connectYourAppsAndServicesToBloom": "Connectez vos apps et services à Bloom.",
-      "versionUpdatesAndYourSettingsData": "Version, mises à jour et gestion de vos paramètres.",
+      "versionAndYourSettingsData": "Version et gestion de vos paramètres.",
       "makeItYours": "À votre image",
       "changesCouldNotBeSavedYourSavedSettingsHaveBeen": "Les modifications n’ont pas pu être enregistrées. Vos paramètres enregistrés ont été restaurés.",
       "dismissSaveError": "Fermer l’erreur d’enregistrement"
@@ -677,10 +628,10 @@
     "on": "activé",
     "off": "désactivé",
     "remembered": "mémorisé",
-    "clock": "{{format}} · Lancement à la connexion : {{autostart}} · Indicateur de mise à jour : {{indicator}}",
+    "clock": "{{format}} · Lancement à la connexion : {{autostart}}",
     "battery": "Batterie d’exemple : 15 % · Seuil d’alerte : {{threshold}} %",
     "theme": "Thème : {{theme}} · Opacité : {{opacity}} % · Échelle : {{scale}} % · Coins arrondis : {{corners}}",
-    "resting": "Mode : {{mode}} · {{visibility}} · Météo : {{weather}} · Panneau : {{panel}}",
+    "resting": "Mode : {{mode}} · {{visibility}} · Panneau : {{panel}}",
     "edgeDelay": "Délai d’apparition au survol du bord : {{delay}} ms",
     "music": "Mode musique : {{enabled}} · Mode compact : {{compact}} · Disposition enregistrée : {{layout}} · Halo : {{glow}}",
     "dock": "{{mode}} · Icônes uniquement : {{icons}} · Position des extras : {{position}} · Aperçus : {{previews}}",

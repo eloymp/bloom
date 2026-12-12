@@ -18,7 +18,6 @@ mod state;
 mod system;
 mod tray;
 mod types;
-mod updater;
 mod usb;
 mod utils;
 mod wifi;
@@ -113,7 +112,6 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_drag::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![]),
@@ -218,9 +216,6 @@ fn main() {
             export_settings_to_file,
             import_settings_from_file,
             reset_settings,
-            updater::check_for_updates,
-            updater::install_update,
-            updater::get_update_state,
             dock_extras::get_dock_extras,
             dock_extras::open_dock_extra,
             dock_extras::eject_dock_extra,
@@ -257,16 +252,6 @@ fn main() {
             if taskbar_marker_exists() {
                 restore_taskbar_after_crash();
                 NATIVE_TASKBAR_HIDDEN.store(false, Ordering::Relaxed);
-            }
-
-            // Update check on startup (non-blocking). Always runs so the UI can
-            // show an update badge; auto-install only happens when the user
-            // enabled it and the release has aged past the rollout gate.
-            {
-                let app_handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    updater::run_startup_check(app_handle).await;
-                });
             }
 
             let window = app.get_webview_window("main").unwrap();

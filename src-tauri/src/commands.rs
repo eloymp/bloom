@@ -4247,7 +4247,7 @@ mod settings_import_tests {
 
     #[test]
     fn accepts_utf8_settings_at_the_size_limit() {
-        let mut content = String::from("{\"bloom-weather-city\":\"Montréal\"}");
+        let mut content = String::from("{\"bloom-dock-label\":\"Montréal\"}");
         content.extend(std::iter::repeat_n(
             ' ',
             MAX_SETTINGS_IMPORT_BYTES as usize - content.len(),

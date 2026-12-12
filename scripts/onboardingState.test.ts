@@ -1,22 +1,21 @@
 import { expect, test } from "bun:test";
 import { onboardingChoices, saveOnboardingChoice } from "../src/onboardingState";
 
-test("new installs select Fixed Island and Smart Dock without opting into updates or startup", () => {
+test("new installs select Fixed Island and Smart Dock without opting into startup", () => {
 	expect(onboardingChoices({}, false)).toEqual({
 		island: "fixed",
 		dock: "smart",
-		autostart: false,
-		autoUpdate: false
+		autostart: false
 	});
 });
 
 test("replaying setup keeps existing choices and handles legacy modes", () => {
 	expect(
 		onboardingChoices(
-			{ "bloom-notch-mode": "peek", "bloom-dock-mode": "auto-hide", "bloom-auto-update": "true" },
+			{ "bloom-notch-mode": "peek", "bloom-dock-mode": "auto-hide" },
 			true
 		)
-	).toEqual({ island: "peek", dock: "smart", autostart: true, autoUpdate: true });
+	).toEqual({ island: "peek", dock: "smart", autostart: true });
 	expect(
 		onboardingChoices({ "bloom-notch-mode": "invalid", "bloom-dock-mode": null }, false).island
 	).toBe("fixed");
@@ -35,11 +34,9 @@ test("each live choice saves only its setting; startup uses the plugin", async (
 	await saveOnboardingChoice("dock", "peek", operations);
 	expect(writes).toEqual([["bloom-dock-mode", "peek"]]);
 	await saveOnboardingChoice("island", "smart", operations);
-	await saveOnboardingChoice("autoUpdate", true, operations);
 	await saveOnboardingChoice("autostart", true, operations);
 	expect(writes.slice(1)).toEqual([
 		["bloom-notch-mode", "smart"],
-		["bloom-auto-update", "true"],
 		["autostart-plugin", "true"]
 	]);
 });

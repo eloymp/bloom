@@ -4,8 +4,7 @@ import { createRoot } from "react-dom/client";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Effect } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl } from "@tauri-apps/plugin-opener";
-import { X, Settings, Palette, PanelTop, Monitor, Layers, Info, Megaphone, Plug } from "lucide-react";
+import { X, Settings, Palette, PanelTop, Monitor, Layers, Info, Plug } from "lucide-react";
 import { IntegrationsTab } from "./settings/IntegrationsTab";
 import {
 	useSettings,
@@ -17,7 +16,6 @@ import {
 	AboutTab
 } from "./settings/index";
 import type { SettingsTab } from "./settings/index";
-import { useAnnouncement } from "./hooks/useAnnouncement";
 import { initTheme } from "./theme";
 import { FeaturePreview } from "./settings/FeaturePreview";
 import "./Settings.css";
@@ -42,7 +40,7 @@ function getTAB_COPY(): Record<SettingsTab, string> {
 		dock: t("ui.settings.shapeTheTaskbarReplacementAroundYourWorkflow"),
 		overlays: t("ui.settings.keepQuickControlsVisibleOnlyWhenYouNeedThem"),
 		integrations: t("ui.settings.connectYourAppsAndServicesToBloom"),
-		about: t("ui.settings.versionUpdatesAndYourSettingsData")
+		about: t("ui.settings.versionAndYourSettingsData")
 	};
 }
 
@@ -84,7 +82,6 @@ function SettingsApp() {
 			void unlisten.then((fn) => fn());
 		};
 	}, [closeSettings]);
-	const { announcement, dismissed, dismiss } = useAnnouncement();
 
 	useEffect(() => {
 		return initTheme();
@@ -167,7 +164,7 @@ function SettingsApp() {
 					onClickCapture={(event) => {
 						const id = (event.target as HTMLElement).closest<HTMLElement>("[data-preview-id]")
 							?.dataset.previewId;
-						if (id === "start-menu-icon" || id === "weather-status") {
+						if (id === "start-menu-icon") {
 							setPreviewFocus(activeTab + ":" + id + ":" + Date.now());
 						}
 					}}
@@ -188,32 +185,6 @@ function SettingsApp() {
 							</button>
 						</div>
 					)}
-					{announcement && !dismissed && (
-						<div className={`announcement-banner severity-${announcement.severity}`}>
-							<Megaphone size={14} className="announcement-banner-icon" />
-							<div className="announcement-banner-text">
-								<span className="announcement-banner-title">{announcement.title}</span>
-								{announcement.body && (
-									<span className="announcement-banner-body">{announcement.body}</span>
-								)}
-							</div>
-							{announcement.url && (
-								<button
-									className="announcement-banner-link"
-									onClick={() => openUrl(announcement.url!)}
-								>
-									{t("common.learnMore")}
-								</button>
-							)}
-							<button
-								className="announcement-banner-close"
-								onClick={dismiss}
-								title={t("common.dismiss")}
-							>
-								<X size={12} strokeWidth={2.2} />
-							</button>
-						</div>
-					)}
 					<div className="settings-page-heading">
 						<h1>{t(`settings.tabs.${activeTab}`)}</h1>
 						<p>{getTAB_COPY()[activeTab]}</p>
@@ -227,8 +198,6 @@ function SettingsApp() {
 							handleLanguageChange={settings.handleLanguageChange}
 							timeFormat24h={settings.timeFormat24h}
 							toggleTimeFormat24h={settings.toggleTimeFormat24h}
-							showUpdateIndicator={settings.showUpdateIndicator}
-							toggleUpdateIndicator={settings.toggleUpdateIndicator}
 							lowBatteryThreshold={settings.lowBatteryThreshold}
 							handleThresholdChange={settings.handleThresholdChange}
 							restartBloom={settings.restartBloom}
@@ -297,17 +266,6 @@ function SettingsApp() {
 							toggleAmbience={settings.toggleAmbience}
 							mediaCompactGlowEnabled={settings.mediaCompactGlowEnabled}
 							toggleCompactGlow={settings.toggleCompactGlow}
-							weatherEnabled={settings.weatherEnabled}
-							toggleWeather={settings.toggleWeather}
-							tempUnitFahrenheit={settings.tempUnitFahrenheit}
-							toggleTempUnit={settings.toggleTempUnit}
-							cityName={settings.cityName}
-							setCityName={settings.setCityName}
-							citySearchResults={settings.citySearchResults}
-							showCityDropdown={settings.showCityDropdown}
-							setShowCityDropdown={settings.setShowCityDropdown}
-							selectCity={settings.selectCity}
-							handleCityClear={settings.handleCityClear}
 							statusWidgets={settings.statusWidgets}
 							handleWidgetsChange={settings.handleWidgetsChange}
 						/>
@@ -368,12 +326,6 @@ function SettingsApp() {
 					{activeTab === "about" && (
 						<AboutTab
 							appVersion={settings.appVersion}
-							autoUpdate={settings.autoUpdate}
-							toggleAutoUpdate={settings.toggleAutoUpdate}
-							updateStatus={settings.updateStatus}
-							updateVersion={settings.updateVersion}
-							checkForUpdates={settings.checkForUpdates}
-							installUpdate={settings.installUpdate}
 							exportStatus={settings.exportStatus}
 							importStatus={settings.importStatus}
 							handleExportSettings={settings.handleExportSettings}

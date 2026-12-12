@@ -16,18 +16,13 @@ Todas las transiciones usan físicas de muelle. El backend en Rust habla directa
 
 > **Aviso:** al arrancar, Bloom **oculta la barra de tareas de Windows** y pone su dock en su lugar. Al cerrarla se restaura la barra nativa.
 
-## Solo local: qué cambia
+## Todo en local
 
-| Función | En esta versión |
-|---|---|
-| Actualizaciones automáticas | Desactivadas. No se consulta ningún servidor de versiones. |
-| Anuncios remotos | Desactivados. |
-| Tiempo y búsqueda de ciudades | Desactivados (dependían de un servicio externo). |
-| Ubicación por IP | Eliminada. Tu IP no se envía a nadie. |
-| Fuentes de Google | Eliminadas. Se usa Segoe UI (o Inter si la tienes instalada). |
-| Política de seguridad (CSP) | Cerrada: la interfaz solo puede comunicarse con la propia app. |
-
-Cada bloqueo está marcado en el código con una constante `LOCAL_ONLY`.
+- No incluye ningún código que se conecte a Internet: ni actualizaciones automáticas, ni servicios de terceros, ni telemetría.
+- No usa fuentes externas: la interfaz usa Segoe UI (o Inter si la tienes instalada).
+- La política de seguridad (CSP) solo permite que la interfaz se comunique con la propia app.
+- El único puerto que abre escucha en `127.0.0.1` (avisos de agentes) y no es accesible desde otros equipos.
+- Las actualizaciones se hacen a mano: descargas o compilas la nueva versión cuando tú quieras.
 
 ## Compilar y ejecutar
 

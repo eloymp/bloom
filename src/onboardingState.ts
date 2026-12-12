@@ -4,7 +4,6 @@ export interface OnboardingChoices {
 	island: SurfaceMode;
 	dock: SurfaceMode;
 	autostart: boolean;
-	autoUpdate: boolean;
 }
 
 function mode(value: unknown, fallback: SurfaceMode): SurfaceMode {
@@ -19,8 +18,7 @@ export function onboardingChoices(
 	return {
 		island: mode(settings["bloom-notch-mode"], "fixed"),
 		dock: mode(settings["bloom-dock-mode"], "smart"),
-		autostart,
-		autoUpdate: settings["bloom-auto-update"] === "true"
+		autostart
 	};
 }
 
@@ -38,8 +36,7 @@ export async function saveOnboardingChoice<K extends keyof OnboardingChoices>(
 	}
 	const settingKeys = {
 		island: "bloom-notch-mode",
-		dock: "bloom-dock-mode",
-		autoUpdate: "bloom-auto-update"
+		dock: "bloom-dock-mode"
 	};
 	await operations.saveSetting(settingKeys[key as keyof typeof settingKeys], String(value));
 }

@@ -1,5 +1,4 @@
 import {
-	getLocale,
 	normalizeLanguageSetting,
 	resolveLanguage,
 	setLocale,
@@ -9,13 +8,10 @@ import {
 } from "../i18n";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen, emit } from "@tauri-apps/api/event";
+import { listen } from "@tauri-apps/api/event";
 import { enable, disable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { getVersion } from "@tauri-apps/api/app";
-import type { UpdateCheckResult } from "../updater";
 
-/** Local-only build: no online city search. */
-const LOCAL_ONLY = true;
 import { useSettingsSync } from "../hooks/useSettingsSync";
 import { reloadIfMirrorWasStale } from "../hooks/settingsMirror";
 import { hexToHsl } from "../theme";
@@ -63,7 +59,6 @@ export function useSettings() {
 			void unlisten.then((stop) => stop());
 		};
 	}, []);
-	const [weatherEnabled, setWeatherEnabled] = useState(true);
 	const [calendarMondayFirst, setCalendarMondayFirst] = useState(false);
 	const [calendarEnabled, setCalendarEnabled] = useState(true);
 	const [controlsPanelEnabled, setControlsPanelEnabled] = useState(true);
@@ -106,20 +101,11 @@ export function useSettings() {
 	const [edgeShineEnabled, setEdgeShineEnabled] = useState(
 		() => localStorage.getItem("bloom-edge-shine-enabled") !== "false"
 	);
-	const [showUpdateIndicator, setShowUpdateIndicator] = useState(
-		() => localStorage.getItem("bloom-show-update-indicator") !== "false"
-	);
 	const [timeFormat24h, setTimeFormat24h] = useState(
 		() => localStorage.getItem("bloom-time-format-24h") === "true"
 	);
-	const [tempUnitFahrenheit, setTempUnitFahrenheit] = useState(false);
-	const [cityName, setCityName] = useState("");
-	const [citySearchResults, setCitySearchResults] = useState<
-		Array<{ name: string; country: string; latitude: number; longitude: number }>
-	>([]);
-	const [showCityDropdown, setShowCityDropdown] = useState(false);
 	const [statusWidgets, setStatusWidgets] = useState<WidgetConfig>({
-		left: ["weather"],
+		left: [],
 		right: ["battery"]
 	});
 	const [dockEnabled, setDockEnabled] = useState(true);
@@ -183,14 +169,7 @@ export function useSettings() {
 		return val !== null ? parseInt(val) : 200;
 	});
 	const [lowBatteryThreshold, setLowBatteryThreshold] = useState(20);
-	const [updateStatus, setUpdateStatus] = useState<
-		"idle" | "checking" | "available" | "uptodate" | "error" | "downloading" | "installing"
-	>("idle");
-	const [updateVersion, setUpdateVersion] = useState("");
 	const [appVersion, setAppVersion] = useState("");
-	const [autoUpdate, setAutoUpdate] = useState(
-		() => localStorage.getItem("bloom-auto-update") === "true"
-	);
 	const [scale, setScale] = useState(() =>
 		parseFloat(localStorage.getItem("bloom-scale") || "1.0")
 	);
@@ -241,7 +220,6 @@ export function useSettings() {
 				if (val !== null) setter(transform(val));
 			};
 
-			apply(getVal("bloom-weather-enabled"), setWeatherEnabled, readBool);
 			apply(getVal("bloom-agent-alerts-enabled"), setAgentAlertsEnabled, readBool);
 			apply(getVal("bloom-calendar-enabled"), setCalendarEnabled, readBool);
 			apply(getVal("bloom-calendar-monday-first"), setCalendarMondayFirst, readBool);
@@ -265,8 +243,6 @@ export function useSettings() {
 			apply(getVal("bloom-corners-enabled"), setCornersEnabled, readBool);
 			setEdgeShineEnabled(getVal("bloom-edge-shine-enabled") !== "false");
 			apply(getVal("bloom-time-format-24h"), setTimeFormat24h, readBool);
-			apply(getVal("bloom-show-update-indicator"), setShowUpdateIndicator, readBool);
-			apply(getVal("bloom-auto-update"), setAutoUpdate, readBool);
 			apply(getVal("bloom-volume-edge-enabled"), setVolumeEdgeEnabled, readBool);
 			apply(getVal("bloom-brightness-edge-enabled"), setBrightnessEdgeEnabled, readBool);
 			apply(getVal("bloom-dock-enabled"), setDockEnabled, readBool);
@@ -286,7 +262,6 @@ export function useSettings() {
 			apply(getVal("bloom-dock-extras-folders"), setDockExtrasFolders, (v) => v);
 			apply(getVal("bloom-dock-extras-custom-folders"), setDockExtrasCustomFolders, (v) => v);
 
-			apply(getVal("bloom-temp-unit"), setTempUnitFahrenheit, (v) => v === "fahrenheit");
 			apply(getVal("bloom-scale"), setScale, parseFloat);
 			apply(getVal("bloom-low-battery-threshold"), setLowBatteryThreshold, parseInt);
 
@@ -294,9 +269,6 @@ export function useSettings() {
 			apply(getVal("bloom-notch-edge-delay"), setNotchEdgeDelay, parseInt);
 			apply(getVal("bloom-dock-mode"), setDockMode, (v) => (v === "auto-hide" ? "smart" : v));
 			apply(getVal("bloom-dock-edge-delay"), setDockEdgeDelay, parseInt);
-
-			const savedCity = getVal("bloom-weather-city");
-			if (savedCity) setCityName(savedCity);
 
 			const savedLanguage = normalizeLanguageSetting(getVal("bloom-language"));
 			setLanguage(savedLanguage);
@@ -360,40 +332,6 @@ export function useSettings() {
 		return operation;
 	};
 
-	// Coordinates only need the backend settings file. Keep them out of the
-	// browser's localStorage mirror while preserving the same queued/error path.
-	const saveLocation = (
-		key: "bloom-weather-lat" | "bloom-weather-lon",
-		value: string | null
-	): Promise<boolean> => {
-		const operation = saveQueue.current.then(async () => {
-			if (saveFailed.current) return false;
-			try {
-				await invoke<void>("save_setting", { key, value });
-			} catch (error) {
-				console.error(`Failed to save ${key}:`, error);
-				saveFailed.current = true;
-				sessionStorage.setItem("bloom-settings-save-error", "true");
-				sessionStorage.setItem("bloom-settings-save-error-detail", String(error));
-				setSaveErrorDetail(String(error));
-				setSaveError(true);
-				window.setTimeout(() => window.location.reload(), 0);
-				return false;
-			}
-			try {
-				localStorage.removeItem(key);
-				sessionStorage.removeItem("bloom-settings-save-error");
-				sessionStorage.removeItem("bloom-settings-save-error-detail");
-			} catch (error) {
-				console.warn("Settings mirror cleanup failed:", error);
-			}
-			setSaveError(false);
-			return true;
-		});
-		saveQueue.current = operation.then(() => {});
-		return operation;
-	};
-
 	const dismissSaveError = () => {
 		sessionStorage.removeItem("bloom-settings-save-error");
 		sessionStorage.removeItem("bloom-settings-save-error-detail");
@@ -412,8 +350,6 @@ export function useSettings() {
 		getVersion()
 			.then((ver) => setAppVersion(ver || "3.1.2"))
 			.catch(() => setAppVersion("3.1.2"));
-
-		checkForUpdates(false);
 	}, []);
 
 	// ── Sync settings from other windows ──
@@ -439,7 +375,6 @@ export function useSettings() {
 		"bloom-dock-extras-hidden-drives": setDockExtrasHiddenDrives,
 		"bloom-dock-extras-folders": setDockExtrasFolders,
 		"bloom-dock-extras-custom-folders": setDockExtrasCustomFolders,
-		"bloom-weather-enabled": setWeatherEnabled,
 		"bloom-calendar-enabled": setCalendarEnabled,
 		"bloom-calendar-monday-first": setCalendarMondayFirst,
 		"bloom-notch-command-center-enabled": setControlsPanelEnabled,
@@ -455,12 +390,9 @@ export function useSettings() {
 		"bloom-media-layout": setMediaLayout,
 		"bloom-corners-enabled": setCornersEnabled,
 		"bloom-edge-shine-enabled": setEdgeShineEnabled,
-		"bloom-show-update-indicator": setShowUpdateIndicator,
 		"bloom-time-format-24h": setTimeFormat24h,
 		"bloom-low-battery-threshold": setLowBatteryThreshold,
 		"bloom-scale": setScale,
-		"bloom-temp-unit": (v) => setTempUnitFahrenheit(v === "fahrenheit"),
-		"bloom-auto-update": setAutoUpdate,
 		"bloom-volume-overlay-enabled": setVolumeOverlayEnabled,
 		"bloom-volume-edge-enabled": setVolumeEdgeEnabled,
 		"bloom-brightness-overlay-enabled": setBrightnessOverlayEnabled,
@@ -470,7 +402,6 @@ export function useSettings() {
 		"bloom-theme-opacity": setThemeOpacity,
 		"bloom-theme-saturation": setThemeSaturation,
 		"bloom-theme-brightness": setThemeBrightness,
-		"bloom-weather-city": (v) => setCityName(v || ""),
 		"bloom-language": {
 			set: (v) => {
 				const next = normalizeLanguageSetting(v);
@@ -500,95 +431,6 @@ export function useSettings() {
 		};
 	}, []);
 
-	// ── City search debounce ──
-	useEffect(() => {
-		// Local-only build: no online city search.
-		if (cityName.trim().length < 2 || LOCAL_ONLY) {
-			setCitySearchResults([]);
-			setShowCityDropdown(false);
-			return;
-		}
-
-		const timeout = setTimeout(async () => {
-			try {
-				const res = await fetch(
-					`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=5&language=${getLocale()}&format=json`
-				);
-				const data = await res.json();
-				if (data.results && data.results.length > 0) {
-					setCitySearchResults(
-						data.results.map((r: any) => ({
-							name: r.name,
-							country: r.country || "",
-							latitude: r.latitude,
-							longitude: r.longitude
-						}))
-					);
-					setShowCityDropdown(true);
-				} else {
-					setCitySearchResults([]);
-				}
-			} catch {
-				setCitySearchResults([]);
-			}
-		}, 300);
-
-		return () => clearTimeout(timeout);
-	}, [cityName]);
-
-	// ── Update checker ──
-	const checkForUpdates = async (manual = true) => {
-		setUpdateStatus("checking");
-		try {
-			const result = await invoke<UpdateCheckResult>("check_for_updates", { force: manual });
-			if (result.available) {
-				setUpdateStatus("available");
-				setUpdateVersion(result.version ?? "");
-			} else {
-				setUpdateStatus("uptodate");
-			}
-		} catch (e) {
-			console.error("Updater error:", e);
-			setUpdateStatus("error");
-		}
-	};
-
-	const installUpdate = async () => {
-		try {
-			setUpdateStatus("downloading");
-			await invoke("install_update");
-			setUpdateStatus("idle");
-		} catch (e) {
-			console.error(e);
-			setUpdateStatus("error");
-		}
-	};
-
-	// Reflect install progress triggered from any window (including auto-update).
-	useEffect(() => {
-		const unlisten = listen<{ status: string; progress?: number }>(
-			"auto-update-status",
-			(event) => {
-				switch (event.payload.status) {
-					case "downloading":
-						setUpdateStatus("downloading");
-						break;
-					case "installing":
-						setUpdateStatus("installing");
-						break;
-					case "done":
-						setUpdateStatus((prev) =>
-							prev === "downloading" || prev === "installing" ? "idle" : prev
-						);
-						break;
-				}
-			}
-		);
-		return () => {
-			unlisten.then((fn) => fn());
-		};
-	}, []);
-
 	// ── Autostart ──
 	const toggleAutostart = async () => {
 		try {
@@ -604,12 +446,6 @@ export function useSettings() {
 	};
 
 	// ── Simple boolean toggles ──
-	const toggleWeather = () => {
-		const next = !weatherEnabled;
-		setWeatherEnabled(next);
-		saveSetting("bloom-weather-enabled", String(next));
-	};
-
 	// The notch needs at least one panel, so the last one on can't be turned off.
 	const enabledPanelCount =
 		Number(calendarEnabled) +
@@ -738,22 +574,10 @@ export function useSettings() {
 		saveSetting("bloom-corners-enabled", String(next));
 	};
 
-	const toggleUpdateIndicator = () => {
-		const next = !showUpdateIndicator;
-		setShowUpdateIndicator(next);
-		saveSetting("bloom-show-update-indicator", String(next));
-	};
-
 	const toggleTimeFormat24h = () => {
 		const next = !timeFormat24h;
 		setTimeFormat24h(next);
 		saveSetting("bloom-time-format-24h", String(next));
-	};
-
-	const toggleTempUnit = () => {
-		const next = !tempUnitFahrenheit;
-		setTempUnitFahrenheit(next);
-		saveSetting("bloom-temp-unit", next ? "fahrenheit" : "celsius");
 	};
 
 	const toggleDock = () => {
@@ -868,12 +692,6 @@ export function useSettings() {
 		saveSetting("bloom-dock-extras-custom-folders", next);
 	};
 
-	const toggleAutoUpdate = () => {
-		const next = !autoUpdate;
-		setAutoUpdate(next);
-		saveSetting("bloom-auto-update", String(next));
-	};
-
 	const handleLanguageChange = (code: string) => {
 		const next = normalizeLanguageSetting(code);
 		setLanguage(next);
@@ -966,34 +784,6 @@ export function useSettings() {
 		saveSetting("bloom-theme-brightness", String(value));
 	};
 
-	// ── City search ──
-	const selectCity = async (city: {
-		name: string;
-		country: string;
-		latitude: number;
-		longitude: number;
-	}) => {
-		setCityName(city.name);
-		setShowCityDropdown(false);
-		setCitySearchResults([]);
-		const saved =
-			(await saveLocation("bloom-weather-lat", city.latitude.toString())) &&
-			(await saveLocation("bloom-weather-lon", city.longitude.toString())) &&
-			(await saveSetting("bloom-weather-city", city.name));
-		if (saved) emit("weather-refresh", { lat: city.latitude, lon: city.longitude });
-	};
-
-	const handleCityClear = async () => {
-		setCityName("");
-		setShowCityDropdown(false);
-		setCitySearchResults([]);
-		const saved =
-			(await saveLocation("bloom-weather-lat", null)) &&
-			(await saveLocation("bloom-weather-lon", null)) &&
-			(await saveSetting("bloom-weather-city", null));
-		if (saved) emit("weather-refresh", true);
-	};
-
 	// ── Reset to defaults ──
 	const resetToDefaults = async () => {
 		try {
@@ -1079,14 +869,10 @@ export function useSettings() {
 		toggleAutostart,
 		language,
 		handleLanguageChange,
-		autoUpdate,
-		toggleAutoUpdate,
 		lowBatteryThreshold,
 		handleThresholdChange,
 		timeFormat24h,
 		toggleTimeFormat24h,
-		showUpdateIndicator,
-		toggleUpdateIndicator,
 		scale,
 		handleScaleChange,
 		cornersEnabled,
@@ -1141,19 +927,6 @@ export function useSettings() {
 		mediaCompactGlowEnabled,
 		toggleCompactGlow,
 
-		// Weather
-		weatherEnabled,
-		toggleWeather,
-		tempUnitFahrenheit,
-		toggleTempUnit,
-		cityName,
-		setCityName,
-		citySearchResults,
-		showCityDropdown,
-		setShowCityDropdown,
-		selectCity,
-		handleCityClear,
-
 		// Widgets
 		statusWidgets,
 		handleWidgetsChange,
@@ -1207,12 +980,7 @@ export function useSettings() {
 		brightnessEdgeEnabled,
 		toggleBrightnessEdge,
 
-		// Updates
-		updateStatus,
-		updateVersion,
 		appVersion,
-		checkForUpdates,
-		installUpdate,
 
 		// Import / Export
 		exportStatus,

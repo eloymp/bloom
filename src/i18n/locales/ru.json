@@ -1,8 +1,6 @@
 {
 	"common": {
 		"cancel": "Отмена",
-		"dismiss": "Скрыть",
-		"learnMore": "Подробнее",
 		"remove": "Удалить",
 		"swapSide": "Сменить сторону",
 		"left": "Слева",
@@ -36,10 +34,8 @@
 			"display": "Экран",
 			"dock": "Док",
 			"notch": "Вырез",
-			"weather": "Погода",
 			"widgets": "Виджеты",
 			"overlays": "Оверлеи",
-			"updates": "Обновления",
 			"data": "Данные"
 		},
 		"general": {
@@ -48,8 +44,6 @@
 			"languageSystem": "Как в системе",
 			"launchAtLogin": "Запускать при входе",
 			"launchAtLoginDesc": "Автоматически открывать Bloom",
-			"updateIndicator": "Индикатор обновлений",
-			"updateIndicatorDesc": "Показывать зелёную точку при наличии обновления",
 			"time24h": "24-часовой формат",
 			"time24hDesc": "Использовать 24-часовой формат времени",
 			"lowBattery": "Уведомление о низком заряде",
@@ -125,14 +119,9 @@
 			"ambience": "Цветное свечение",
 			"ambienceDesc": "Свечение за обложкой альбома",
 			"compactGlow": "Свечение в компактном режиме",
-			"compactGlowDesc": "Свечение вокруг миниатюры",
-			"weather": "Погода в строке состояния",
-			"weatherAuto": "Определять местоположение автоматически",
-			"cityPlaceholder": "Поиск города...",
-			"cityClear": "Очистить город"
+			"compactGlowDesc": "Свечение вокруг миниатюры"
 		},
 		"widgets": {
-			"weather": "Погода",
 			"battery": "Батарея",
 			"cpu": "ЦП",
 			"ram": "ОЗУ",
@@ -154,17 +143,6 @@
 			"madeWith": "Сделано с",
 			"by": "от",
 			"authorTitle": "Eloy Manzano на GitHub",
-			"checking": "Проверка...",
-			"available": "Доступно обновление (v{{version}})",
-			"upToDate": "У вас последняя версия Bloom",
-			"downloading": "Загрузка обновления...",
-			"installing": "Установка...",
-			"noUpdates": "Обновления не найдены",
-			"check": "Проверить обновления",
-			"installDesc": "Нажмите, чтобы установить и перезапустить",
-			"currentVersion": "Текущая версия v{{version}}",
-			"autoUpdate": "Автообновление",
-			"autoUpdateDesc": "Автоматически обновляться при запуске",
 			"export": "Экспорт настроек",
 			"exporting": "Экспорт...",
 			"exported": "Экспортировано!",
@@ -219,12 +197,10 @@
 	},
 	"notch": {
 		"status": {
-			"weatherTooltip": "{{condition}} — {{city}}",
 			"cpuUsage": "Загрузка ЦП",
 			"ramUsage": "Загрузка ОЗУ",
 			"freeDiskSpace": "Свободное место на диске",
 			"networkSpeed": "Скорость сети",
-			"updateAvailable": "Доступно обновление",
 			"lowBattery": "Низкий заряд",
 			"charging": "Заряжается",
 			"onBattery": "От батареи"
@@ -271,24 +247,6 @@
 			"brightness": "Яркость"
 		}
 	},
-	"weather": {
-		"conditions": {
-			"clear": "Ясно",
-			"mostlyClear": "Преимущественно ясно",
-			"partlyCloudy": "Переменная облачность",
-			"overcast": "Пасмурно",
-			"fog": "Туман",
-			"drizzle": "Морось",
-			"freezingDrizzle": "Ледяная морось",
-			"rain": "Дождь",
-			"freezingRain": "Ледяной дождь",
-			"snow": "Снег",
-			"showers": "Ливень",
-			"snowShowers": "Снегопад",
-			"thunderstorm": "Гроза",
-			"unknown": "Неизвестно"
-		}
-	},
 	"overlay": {
 		"volume": {
 			"mute": "Без звука",
@@ -297,11 +255,6 @@
 			"loading": "Загрузка...",
 			"sessionsError": "Не удалось прочитать аудиосессии",
 			"noApps": "Нет приложений со звуком"
-		},
-		"update": {
-			"checking": "Проверка обновлений...",
-			"downloading": "Загрузка обновления... {{percent}}%",
-			"installing": "Установка обновления..."
 		}
 	}
 }

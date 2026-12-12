@@ -1,8 +1,6 @@
 {
 	"common": {
 		"cancel": "Annulla",
-		"dismiss": "Chiudi",
-		"learnMore": "Scopri di più",
 		"remove": "Rimuovi",
 		"swapSide": "Cambia lato",
 		"left": "Sinistra",
@@ -36,10 +34,8 @@
 			"display": "Schermo",
 			"dock": "Dock",
 			"notch": "Notch",
-			"weather": "Meteo",
 			"widgets": "Widget",
 			"overlays": "Overlay",
-			"updates": "Aggiornamenti software",
 			"data": "Dati"
 		},
 		"general": {
@@ -48,8 +44,6 @@
 			"languageSystem": "Predefinita di sistema",
 			"launchAtLogin": "Avvia all'accesso",
 			"launchAtLoginDesc": "Apri Bloom automaticamente all'avvio",
-			"updateIndicator": "Indicatore aggiornamenti",
-			"updateIndicatorDesc": "Mostra un punto verde quando è disponibile un aggiornamento",
 			"time24h": "Formato 24 ore",
 			"time24hDesc": "Usa l'orologio nel formato 24 ore",
 			"lowBattery": "Avviso batteria scarica",
@@ -126,14 +120,9 @@
 			"ambience": "Bagliore ambientale",
 			"ambienceDesc": "Alone colorato dietro la copertina espansa",
 			"compactGlow": "Bagliore compatto",
-			"compactGlowDesc": "Alone attorno alla miniatura ridotta",
-			"weather": "Stato meteo",
-			"weatherAuto": "Rileva posizione automaticamente",
-			"cityPlaceholder": "Cerca città...",
-			"cityClear": "Cancella città"
+			"compactGlowDesc": "Alone attorno alla miniatura ridotta"
 		},
 		"widgets": {
-			"weather": "Meteo",
 			"battery": "Batteria",
 			"cpu": "CPU",
 			"ram": "RAM",
@@ -155,17 +144,6 @@
 			"madeWith": "Creato con",
 			"by": "da",
 			"authorTitle": "Eloy Manzano su GitHub",
-			"checking": "Verifica in corso...",
-			"available": "Aggiornamento disponibile (v{{version}})",
-			"upToDate": "Bloom è aggiornato",
-			"downloading": "Download aggiornamento...",
-			"installing": "Installazione...",
-			"noUpdates": "Nessun aggiornamento trovato",
-			"check": "Verifica aggiornamenti",
-			"installDesc": "Clicca per installare e riavviare",
-			"currentVersion": "Versione attuale: v{{version}}",
-			"autoUpdate": "Aggiornamento automatico",
-			"autoUpdateDesc": "Aggiorna automaticamente all'avvio",
 			"export": "Esporta impostazioni",
 			"exporting": "Esportazione...",
 			"exported": "Esportate!",
@@ -220,12 +198,10 @@
 	},
 	"notch": {
 		"status": {
-			"weatherTooltip": "{{condition}} — {{city}}",
 			"cpuUsage": "Utilizzo CPU",
 			"ramUsage": "Utilizzo RAM",
 			"freeDiskSpace": "Spazio libero su disco",
 			"networkSpeed": "Velocità di rete",
-			"updateAvailable": "Aggiornamento disponibile",
 			"lowBattery": "Batteria scarica",
 			"charging": "In carica",
 			"onBattery": "A batteria"
@@ -272,24 +248,6 @@
 			"brightness": "Luminosità"
 		}
 	},
-	"weather": {
-		"conditions": {
-			"clear": "Sereno",
-			"mostlyClear": "Prevalentemente sereno",
-			"partlyCloudy": "Parzialmente nuvoloso",
-			"overcast": "Coperto",
-			"fog": "Nebbia",
-			"drizzle": "Pioviggine",
-			"freezingDrizzle": "Pioviggine gelata",
-			"rain": "Pioggia",
-			"freezingRain": "Pioggia gelata",
-			"snow": "Neve",
-			"showers": "Rovesci",
-			"snowShowers": "Rovesci di neve",
-			"thunderstorm": "Temporale",
-			"unknown": "Sconosciuto"
-		}
-	},
 	"overlay": {
 		"volume": {
 			"mute": "Disattiva audio",
@@ -298,11 +256,6 @@
 			"loading": "Caricamento...",
 			"sessionsError": "Impossibile leggere le sessioni audio",
 			"noApps": "Nessuna app con audio"
-		},
-		"update": {
-			"checking": "Verifica aggiornamenti...",
-			"downloading": "Download aggiornamento... {{percent}}%",
-			"installing": "Installazione aggiornamento..."
 		}
 	},
 	"ui": {
@@ -431,7 +384,6 @@
 			"customCurrent": "Personalizzato (attuale)",
 			"adaptiveColor": "Colore adattivo",
 			"startWithWindows": "Avvia con Windows",
-			"automaticUpdates": "Aggiornamenti automatici",
 			"gettingThingsReady": "Preparazione in corso…",
 			"stepValue1OfValue2": "Passaggio {{value1}} di {{value2}}",
 			"previousStep": "Passaggio precedente",
@@ -562,7 +514,7 @@
 		},
 		"featurePreview": {
 			"clock": "Orologio",
-			"timeFormatAndUpdateStatusAsTheyAppearInThe": "Formato dell'ora e stato degli aggiornamenti così come appaiono nel notch.",
+			"timeFormatAsItAppearsInTheNotch": "Formato dell'ora così come appare nel notch.",
 			"batteryAlert": "Avviso batteria",
 			"theAlertThresholdControlsWhenTheLowBatteryPulseAppears": "La soglia di avviso determina quando compare l'indicatore di batteria scarica.",
 			"yourCurrentThemeAppliedToBloomSActualNotchAnd": "Il tuo tema attuale applicato alle superfici reali di notch e dock di Bloom.",
@@ -579,7 +531,6 @@
 			"flashDrive": "Chiavetta USB",
 			"pluggedIn": "Collegata",
 			"sampleAudioVisualizer": "Visualizzatore audio di esempio",
-			"updateIndicator": "Indicatore aggiornamenti",
 			"collapseNotch": "Riduci notch",
 			"openPlayer": "Apri lettore",
 			"sampleVolumeMixer": "Mixer volume di esempio",
@@ -657,7 +608,7 @@
 			"chooseWhatAppearsAtTheTopOfYourScreen": "Scegli cosa mostrare nella parte superiore dello schermo.",
 			"shapeTheTaskbarReplacementAroundYourWorkflow": "Personalizza la dock in base al tuo modo di lavorare.",
 			"keepQuickControlsVisibleOnlyWhenYouNeedThem": "Mostra i controlli rapidi solo quando ti servono.",
-			"versionUpdatesAndYourSettingsData": "Versione, aggiornamenti e gestione dei dati delle impostazioni.",
+			"versionAndYourSettingsData": "Versione e gestione dei dati delle impostazioni.",
 			"makeItYours": "Falli tuoi",
 			"changesCouldNotBeSavedYourSavedSettingsHaveBeen": "Impossibile salvare le modifiche. Sono state ripristinate le impostazioni precedenti.",
 			"dismissSaveError": "Chiudi errore di salvataggio"
@@ -679,10 +630,10 @@
 		"on": "attivo",
 		"off": "disattivo",
 		"remembered": "ricordato",
-		"clock": "{{format}} · Avvio all'accesso {{autostart}} · Aggiornamento disponibile: punto {{indicator}}",
+		"clock": "{{format}} · Avvio all'accesso {{autostart}}",
 		"battery": "Batteria di esempio: 15% · Soglia di avviso: {{threshold}}%",
 		"theme": "Tema {{theme}} · Opacità {{opacity}}% · Scala {{scale}}% · Angoli schermo {{corners}}",
-		"resting": "Modalità {{mode}} · {{visibility}} · Meteo {{weather}} · Pannello {{panel}}",
+		"resting": "Modalità {{mode}} · {{visibility}} · Pannello {{panel}}",
 		"edgeDelay": "Ritardo bordo {{delay}}ms",
 		"music": "Modalità musica {{enabled}} · Compatta {{compact}} · Layout salvato: {{layout}} · Bagliore {{glow}}",
 		"dock": "{{mode}} · Solo icone {{icons}} · Extra {{position}} · Anteprime {{previews}}",

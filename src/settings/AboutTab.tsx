@@ -1,4 +1,4 @@
-import { Download, RefreshCw, FileDown, Upload } from "lucide-react";
+import { FileDown, Upload } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { GithubIcon } from "../icons";
 import { SettingRow } from "./SettingRow";
@@ -6,12 +6,6 @@ import { t, useTranslation } from "../i18n";
 
 interface AboutTabProps {
 	appVersion: string;
-	autoUpdate: boolean;
-	toggleAutoUpdate: () => void;
-	updateStatus: string;
-	updateVersion: string;
-	checkForUpdates: () => void;
-	installUpdate: () => void;
 	exportStatus: string;
 	importStatus: string;
 	handleExportSettings: () => void;
@@ -20,42 +14,12 @@ interface AboutTabProps {
 
 export function AboutTab({
 	appVersion,
-	autoUpdate,
-	toggleAutoUpdate,
-	updateStatus,
-	updateVersion,
-	checkForUpdates,
-	installUpdate,
 	exportStatus,
 	importStatus,
 	handleExportSettings,
 	handleImportSettings
 }: AboutTabProps) {
 	useTranslation();
-	const getUpdateLabel = () => {
-		switch (updateStatus) {
-			case "checking":
-				return t("settings.about.checking");
-			case "available":
-				return t("settings.about.available", { version: updateVersion });
-			case "uptodate":
-				return t("settings.about.upToDate");
-			case "downloading":
-				return t("settings.about.downloading");
-			case "installing":
-				return t("settings.about.installing");
-			case "error":
-				return t("settings.about.noUpdates");
-			default:
-				return t("settings.about.check");
-		}
-	};
-
-	const getUpdateDesc = () =>
-		updateStatus === "available"
-			? t("settings.about.installDesc")
-			: t("settings.about.currentVersion", { version: appVersion });
-
 	const getExportLabel = () => {
 		if (exportStatus === "exporting") return t("settings.about.exporting");
 		if (exportStatus === "success") return t("settings.about.exported");
@@ -96,31 +60,7 @@ export function AboutTab({
 				<p className="about-based-on">{t("settings.about.basedOn")}</p>
 			</div>
 
-			<div className="setting-group-label">{t("settings.groups.updates")}</div>
-			<div className="setting-group">
-				<SettingRow
-					previewId="auto-update"
-					icon={Download}
-					label={t("settings.about.autoUpdate")}
-					desc={t("settings.about.autoUpdateDesc")}
-				>
-					<label className="toggle-switch">
-						<input type="checkbox" checked={autoUpdate} onChange={toggleAutoUpdate} />
-						<span className="slider"></span>
-					</label>
-				</SettingRow>
-
-				<SettingRow
-					icon={RefreshCw}
-					label={getUpdateLabel()}
-					desc={getUpdateDesc()}
-					action
-					divider={false}
-					onClick={() => (updateStatus === "available" ? installUpdate() : checkForUpdates())}
-				/>
-			</div>
-
-			<div className="setting-group-label setting-group-label--spaced">
+			<div className="setting-group-label">
 				{t("settings.groups.data")}
 			</div>
 			<div className="setting-group">

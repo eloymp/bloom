@@ -6,7 +6,6 @@ import {
 	BatteryFull,
 	BatteryWarning,
 	ChevronDown,
-	CloudSun,
 	Cpu,
 	HardDrive,
 	MemoryStick,
@@ -45,7 +44,7 @@ function getFEATURES(): Partial<
 			{
 				id: "clock",
 				label: t("ui.featurePreview.clock"),
-				description: t("ui.featurePreview.timeFormatAndUpdateStatusAsTheyAppearInThe")
+				description: t("ui.featurePreview.timeFormatAsItAppearsInTheNotch")
 			},
 			{
 				id: "battery",
@@ -156,13 +155,6 @@ function NotchPreview({
 		hour12: !settings.timeFormat24h
 	});
 	const renderWidget = (id: string) => {
-		if (id === "weather")
-			return settings.weatherEnabled ? (
-				<span className="passive-feature settings-preview-widget" key={id}>
-					<CloudSun size={12} />
-					{settings.tempUnitFahrenheit ? "72°F" : "22°C"}
-				</span>
-			) : null;
 		if (id === "battery")
 			return (
 				<span className="passive-feature settings-preview-widget" key={id}>
@@ -308,12 +300,6 @@ function NotchPreview({
 							</div>
 							<div className="time-center settings-preview-time">
 								<span>{clock}</span>
-								{settings.showUpdateIndicator && (
-									<span
-										className="settings-preview-update-dot"
-										aria-label={t("ui.featurePreview.updateIndicator")}
-									/>
-								)}
 							</div>
 							<div className="side-content right">
 								{feature === "resting" && (
@@ -502,8 +488,7 @@ function previewDescription(feature: Feature, settings: Settings, fallback: stri
 				format: t(
 					settings.timeFormat24h ? "ui.featurePreview.24HourTime" : "ui.featurePreview.12HourTime"
 				),
-				autostart: flag(settings.autostart),
-				indicator: flag(settings.showUpdateIndicator)
+				autostart: flag(settings.autostart)
 			});
 		case "battery":
 			return t("preview.battery", { threshold: settings.lowBatteryThreshold });
@@ -521,11 +506,6 @@ function previewDescription(feature: Feature, settings: Settings, fallback: stri
 					settings.notchMode === "fixed"
 						? t("ui.featurePreview.alwaysVisible")
 						: t("preview.edgeDelay", { delay: settings.notchEdgeDelay }),
-				weather: settings.weatherEnabled
-					? settings.tempUnitFahrenheit
-						? "°F"
-						: "°C"
-					: flag(false),
 				panel: settings.notchRememberPanel
 					? t("preview.remembered")
 					: t("preview.panels." + settings.notchDefaultPanel)
@@ -587,7 +567,6 @@ export function FeaturePreview({ tab, settings, focus }: FeaturePreviewProps) {
 			general: {
 				"launch-at-login": "clock",
 				"24-hour-time": "clock",
-				"update-indicator": "clock",
 				"low-battery-alert": "battery"
 			},
 			appearance: {
@@ -611,7 +590,6 @@ export function FeaturePreview({ tab, settings, focus }: FeaturePreviewProps) {
 				"connected-devices": "device",
 				"timer-sound": "resting",
 				"keep-items": "resting",
-				"weather-status": "resting",
 				"status-widgets": "resting",
 				"music-mode": "music",
 				"compact-mode": "music",
