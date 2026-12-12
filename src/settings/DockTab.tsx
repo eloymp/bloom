@@ -82,11 +82,11 @@ function DrivePicker({
 }
 
 const START_ICON_PRESETS = [
+	{ key: "windows", src: "/windows-11.png", labelKey: "settings.dock.iconWindows" },
 	{ key: "default", src: "/bloom.png", labelKey: "settings.dock.iconBloom" },
 	{ key: "bloom-colorful", src: "/bloom-colorful.png", labelKey: "settings.dock.iconColorful" },
 	{ key: "bloom-golden", src: "/bloom-golden.png", labelKey: "settings.dock.iconGolden" },
-	{ key: "bloom-biscuit", src: "/bloom-biscuit.png", labelKey: "settings.dock.iconOrange" },
-	{ key: "windows", src: "/windows-11.png", labelKey: "settings.dock.iconWindows" }
+	{ key: "bloom-biscuit", src: "/bloom-biscuit.png", labelKey: "settings.dock.iconOrange" }
 ];
 
 const startIconTileStyle = (active: boolean): CSSProperties => ({
@@ -598,9 +598,9 @@ export function DockTab({
 										<Plus size={20} strokeWidth={2} />
 									)}
 								</div>
-								{startIcon !== "default" && (
+								{startIcon !== "windows" && (
 									<div
-										onClick={() => handleStartIconChange("default")}
+										onClick={() => handleStartIconChange("windows")}
 										style={startIconTileStyle(false)}
 										title={t("settings.dock.startIconReset")}
 									>

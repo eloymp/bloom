@@ -222,7 +222,7 @@ const Dock = memo(function Dock() {
 		() => localStorage.getItem("bloom-dock-task-view") === "true"
 	);
 	const [startIcon, setStartIcon] = useState(
-		() => localStorage.getItem("bloom-start-icon") || "default"
+		() => localStorage.getItem("bloom-start-icon") || "windows"
 	);
 	const [dockExtrasPosition, setDockExtrasPosition] = useState(
 		() => localStorage.getItem("bloom-dock-extras-position") || "off"
@@ -469,7 +469,7 @@ const Dock = memo(function Dock() {
 			setDockAdaptive(adaptive === "true");
 			setDockTaskView(getVal("bloom-dock-task-view", "false") === "true");
 
-			const startIconVal = getVal("bloom-start-icon", "default") || "default";
+			const startIconVal = getVal("bloom-start-icon", "windows") || "windows";
 			setStartIcon(startIconVal);
 
 			const extrasPosition = getVal("bloom-dock-extras-position", "off");
