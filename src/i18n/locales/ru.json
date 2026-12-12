@@ -67,6 +67,7 @@
 			"themeLight": "Светлая (полупрозрачная)",
 			"themeCustom": "Свой цвет",
 			"themeAdaptive": "Адаптивный акцент",
+			"themeWindows": "Цвета Windows",
 			"customColor": "Свой цвет темы",
 			"customColorDesc": "Выберите цвет фона интерфейса",
 			"opacity": "Непрозрачность фона",

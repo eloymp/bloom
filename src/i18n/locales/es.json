@@ -69,6 +69,7 @@
 			"themeLight": "Claro (translúcido)",
 			"themeCustom": "Color personalizado",
 			"themeAdaptive": "Color de énfasis adaptable",
+			"themeWindows": "Colores de Windows",
 			"customColor": "Color del tema personalizado",
 			"customColorDesc": "Elige el color de fondo",
 			"opacity": "Opacidad del fondo",

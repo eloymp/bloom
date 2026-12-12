@@ -69,6 +69,7 @@
 			"themeLight": "Light (Translucent)",
 			"themeCustom": "Custom Color",
 			"themeAdaptive": "Adaptive Accent",
+			"themeWindows": "Windows Colors",
 			"customColor": "Custom Theme Color",
 			"customColorDesc": "Choose layout background color",
 			"opacity": "Background Opacity",

@@ -231,6 +231,44 @@ export async function applyTheme(
 			console.error("Failed to apply adaptive theme:", e);
 			applyTheme("dark", customColor, op, saturation, brightness);
 		}
+	} else if (mode === "windows") {
+		try {
+			const [colors, accentHex] = await Promise.all([
+				invoke<{ background: string; light: boolean }>("get_windows_taskbar_colors"),
+				invoke<string>("get_system_accent_color").catch(() => "#0078d4")
+			]);
+			if (revision !== themeRevision) return;
+			const isLight = colors.light;
+			root.style.setProperty("--bloom-bg", hexToRgba(colors.background, op));
+			root.style.setProperty("--bloom-bg-expanded", hexToRgba(colors.background, opExpanded));
+			root.style.setProperty("--bloom-text", isLight ? "#1c1c1e" : "#ffffff");
+			root.style.setProperty(
+				"--bloom-text-muted",
+				isLight ? "rgba(28, 28, 30, 0.65)" : "rgba(255, 255, 255, 0.65)"
+			);
+			root.style.setProperty(
+				"--bloom-border",
+				isLight ? "rgba(0, 0, 0, 0.12)" : "rgba(255, 255, 255, 0.12)"
+			);
+			root.style.setProperty(
+				"--bloom-group-bg",
+				isLight ? "rgba(0, 0, 0, 0.04)" : "rgba(255, 255, 255, 0.04)"
+			);
+			root.style.setProperty("--bloom-accent", accentHex);
+			root.style.setProperty(
+				"--bloom-scrollbar-thumb",
+				isLight ? "rgba(0, 0, 0, 0.15)" : "rgba(255, 255, 255, 0.15)"
+			);
+			// Shares the adaptive styling hooks: both follow the system.
+			root.classList.add("theme-adaptive");
+			root.classList.remove("theme-light", "theme-dark", "theme-custom");
+			root.classList.toggle("light-mode", isLight);
+			root.classList.toggle("dark-mode", !isLight);
+		} catch (e) {
+			if (revision !== themeRevision) return;
+			console.error("Failed to apply Windows theme:", e);
+			applyTheme("dark", customColor, op, saturation, brightness);
+		}
 	} else {
 		// default/dark
 		root.style.setProperty("--bloom-bg", `rgba(0, 0, 0, ${op})`);
@@ -306,7 +344,8 @@ export function initTheme() {
 	const settingsPromise = listen("settings-changed", onSetting);
 	const externalPromise = listen("settings-external-changed", onSetting);
 	const accentPromise = listen<string>("system-accent-changed", () => {
-		if (!disposed && values["bloom-theme-mode"] === "adaptive") applyCurrentTheme();
+		if (!disposed && ["adaptive", "windows"].includes(values["bloom-theme-mode"]))
+			applyCurrentTheme();
 	});
 
 	return () => {

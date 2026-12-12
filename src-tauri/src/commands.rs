@@ -3926,6 +3926,80 @@ pub fn get_system_accent_color() -> Result<String, String> {
     }
 }
 
+fn read_hkcu_dword(subkey: &str, name: &str) -> Option<u32> {
+    use windows::Win32::System::Registry::{
+        RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER, KEY_READ,
+    };
+    let subkey: Vec<u16> = subkey.encode_utf16().chain(Some(0)).collect();
+    let name: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
+    unsafe {
+        let mut hkey = HKEY::default();
+        if RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            windows::core::PCWSTR(subkey.as_ptr()),
+            Some(0),
+            KEY_READ,
+            &mut hkey,
+        )
+        .is_err()
+        {
+            return None;
+        }
+        let mut value = 0u32;
+        let mut size = std::mem::size_of::<u32>() as u32;
+        let ok = RegQueryValueExW(
+            hkey,
+            windows::core::PCWSTR(name.as_ptr()),
+            None,
+            None,
+            Some(&mut value as *mut u32 as *mut u8),
+            Some(&mut size),
+        )
+        .is_ok();
+        let _ = RegCloseKey(hkey);
+        ok.then_some(value)
+    }
+}
+
+/// The colours Windows paints its own taskbar with: the accent shade when
+/// "Show accent colour on Start and taskbar" is on, otherwise the system
+/// light or dark surface.
+#[derive(serde::Serialize)]
+pub struct WindowsTaskbarColors {
+    background: String,
+    light: bool,
+}
+
+#[tauri::command]
+pub fn get_windows_taskbar_colors() -> WindowsTaskbarColors {
+    const PERSONALIZE: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
+    const ACCENT: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent";
+    let system_light = read_hkcu_dword(PERSONALIZE, "SystemUsesLightTheme") == Some(1);
+    let accent_on_taskbar = read_hkcu_dword(PERSONALIZE, "ColorPrevalence") == Some(1);
+    if accent_on_taskbar && !system_light {
+        if let Some(abgr) = read_hkcu_dword(ACCENT, "StartColorMenu") {
+            let (r, g, b) = (abgr & 0xff, (abgr >> 8) & 0xff, (abgr >> 16) & 0xff);
+            // Relative luminance decides whether the text on it is dark or light.
+            let luma = 0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32;
+            return WindowsTaskbarColors {
+                background: format!("#{:02x}{:02x}{:02x}", r, g, b),
+                light: luma > 150.0,
+            };
+        }
+    }
+    if system_light {
+        WindowsTaskbarColors {
+            background: "#eeeeee".into(),
+            light: true,
+        }
+    } else {
+        WindowsTaskbarColors {
+            background: "#1c1c1c".into(),
+            light: false,
+        }
+    }
+}
+
 /// Export and import both pick their file in a native dialog opened from
 /// Rust, so the path a webview can influence never reaches the filesystem
 /// commands. A script injection in any Bloom window would otherwise turn

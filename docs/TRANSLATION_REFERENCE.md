@@ -104,6 +104,7 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.appearance.themeLight` | Light (Translucent) |
 | `settings.appearance.themeCustom` | Custom Color |
 | `settings.appearance.themeAdaptive` | Adaptive Accent |
+| `settings.appearance.themeWindows` | Windows Colors |
 | `settings.appearance.customColor` | Custom Theme Color |
 | `settings.appearance.customColorDesc` | Choose layout background color |
 | `settings.appearance.opacity` | Background Opacity |

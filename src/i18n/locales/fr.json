@@ -69,6 +69,7 @@
       "themeLight": "Clair (translucide)",
       "themeCustom": "Couleur personnalisée",
       "themeAdaptive": "Couleur d’accentuation adaptative",
+      "themeWindows": "Couleurs de Windows",
       "customColor": "Couleur de thème personnalisée",
       "customColorDesc": "Choisir la couleur d’arrière-plan de l’interface",
       "opacity": "Opacité de l’arrière-plan",

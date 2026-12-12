@@ -217,7 +217,7 @@ export function Onboarding({
 					setChoices(onboardingChoices(settings, autostart));
 					const theme = settings["bloom-theme-mode"];
 					setThemeMode(
-						typeof theme === "string" && ["dark", "light", "custom", "adaptive"].includes(theme)
+						typeof theme === "string" && ["dark", "light", "custom", "adaptive", "windows"].includes(theme)
 							? theme
 							: "dark"
 					);
@@ -505,6 +505,7 @@ export function Onboarding({
 												<option value="custom">{t("ui.onboarding.customCurrent")}</option>
 											)}
 											<option value="adaptive">{t("ui.onboarding.adaptiveColor")}</option>
+											<option value="windows">{t("settings.appearance.themeWindows")}</option>
 										</select>
 									</label>
 									<label>

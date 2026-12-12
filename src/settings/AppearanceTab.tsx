@@ -71,6 +71,7 @@ export function AppearanceTab({
 						<option value="light">{t("settings.appearance.themeLight")}</option>
 						<option value="custom">{t("settings.appearance.themeCustom")}</option>
 						<option value="adaptive">{t("settings.appearance.themeAdaptive")}</option>
+						<option value="windows">{t("settings.appearance.themeWindows")}</option>
 					</select>
 				</SettingRow>
 
