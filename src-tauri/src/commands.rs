@@ -3926,6 +3926,12 @@ pub fn get_system_accent_color() -> Result<String, String> {
     }
 }
 
+/// The window in the foreground, so the dock can highlight its app.
+#[tauri::command]
+pub fn get_foreground_hwnd() -> isize {
+    crate::services::dock_foreground_hwnd().unwrap_or(0)
+}
+
 fn read_hkcu_dword(subkey: &str, name: &str) -> Option<u32> {
     use windows::Win32::System::Registry::{
         RegCloseKey, RegOpenKeyExW, RegQueryValueExW, HKEY, HKEY_CURRENT_USER, KEY_READ,

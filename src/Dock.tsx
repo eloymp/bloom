@@ -158,7 +158,15 @@ const ITEM_ANIMATE = { opacity: 1, scale: 1 };
 const ITEM_EXIT = { opacity: 0, scale: 0 };
 
 // One dot per open window, capped at three.
-function WindowDots({ count, background }: { count: number; background?: boolean }) {
+function WindowDots({
+	count,
+	background,
+	active
+}: {
+	count: number;
+	background?: boolean;
+	active?: boolean;
+}) {
 	useTranslation();
 	return (
 		<div
@@ -168,9 +176,13 @@ function WindowDots({ count, background }: { count: number; background?: boolean
 				background ? t("ui.dock.runningInBackground") : tCount("ui.dock.countOpenWindows", count)
 			}
 		>
-			{Array.from({ length: background ? 1 : Math.min(Math.max(count, 1), 3) }, (_, i) => (
-				<div key={i} className={`active-indicator${background ? " background-indicator" : ""}`} />
-			))}
+			{active && !background ? (
+				<div className="active-indicator is-foreground" />
+			) : (
+				Array.from({ length: background ? 1 : Math.min(Math.max(count, 1), 3) }, (_, i) => (
+					<div key={i} className={`active-indicator${background ? " background-indicator" : ""}`} />
+				))
+			)}
 		</div>
 	);
 }
@@ -221,6 +233,24 @@ const Dock = memo(function Dock() {
 	const [dockTaskView, setDockTaskView] = useState(
 		() => localStorage.getItem("bloom-dock-task-view") === "true"
 	);
+	// The window in the foreground: its app gets the highlight, as on the taskbar.
+	const [foregroundHwnd, setForegroundHwnd] = useState<number | null>(null);
+	useEffect(() => {
+		invoke<number>("get_foreground_hwnd")
+			.then(setForegroundHwnd)
+			.catch(() => {});
+		const unlisten = listen<number>("dock-foreground-changed", (event) =>
+			setForegroundHwnd(event.payload)
+		);
+		return () => {
+			unlisten.then((f) => f());
+		};
+	}, []);
+	const isForegroundApp = (app: AppInfo) =>
+		foregroundHwnd != null &&
+		!!app.is_running &&
+		(app.hwnd === foregroundHwnd || !!app.all_hwnds?.some(([h]) => h === foregroundHwnd));
+
 	const [startIcon, setStartIcon] = useState(
 		() => localStorage.getItem("bloom-start-icon") || "windows"
 	);
@@ -1819,7 +1849,7 @@ const Dock = memo(function Dock() {
 											}}
 										>
 											<motion.div
-												className="dock-icon-wrapper"
+												className={`dock-icon-wrapper${isForegroundApp(app) ? " is-foreground" : ""}`}
 												initial={ITEM_INITIAL}
 												animate={ITEM_ANIMATE}
 												exit={ITEM_EXIT}
@@ -1960,6 +1990,7 @@ const Dock = memo(function Dock() {
 													<WindowDots
 														count={app.all_hwnds?.length ?? 1}
 														background={app.is_background}
+														active={isForegroundApp(app)}
 													/>
 												)}
 											</motion.div>
@@ -1991,7 +2022,7 @@ const Dock = memo(function Dock() {
 											}
 										}}
 										exit={{ opacity: 0, scale: 0, transition: { duration: 0.12 } }}
-										className="dock-icon-wrapper"
+										className={`dock-icon-wrapper${isForegroundApp(app) ? " is-foreground" : ""}`}
 										onContextMenu={(e) => handleContextMenu(e, app)}
 										onMouseEnter={() => setHoveredApp(itemKey(app))}
 										onMouseLeave={() => {
@@ -2130,6 +2161,7 @@ const Dock = memo(function Dock() {
 											<WindowDots
 												count={app.all_hwnds?.length ?? 1}
 												background={app.is_background}
+												active={isForegroundApp(app)}
 											/>
 										)}
 									</motion.div>

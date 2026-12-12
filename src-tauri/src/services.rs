@@ -428,6 +428,43 @@ pub fn setup_thumbnail_capture(_app_handle: AppHandle) {
     }
 }
 
+/// The foreground window as the dock should see it: 0 when nothing an app
+/// owns is in front (desktop, a minimized window, a tool window), None when
+/// it is one of Bloom's own windows, which must not move the highlight.
+pub fn dock_foreground_hwnd() -> Option<isize> {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, GetWindowLongW, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+        GWL_EXSTYLE, WS_EX_TOOLWINDOW,
+    };
+    unsafe {
+        let hwnd = GetForegroundWindow();
+        if hwnd.0.is_null() {
+            return Some(0);
+        }
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid == std::process::id() {
+            return None;
+        }
+        let ex_style = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
+        if !IsWindowVisible(hwnd).as_bool()
+            || IsIconic(hwnd).as_bool()
+            || (ex_style & WS_EX_TOOLWINDOW.0) != 0
+        {
+            return Some(0);
+        }
+        Some(hwnd.0 as isize)
+    }
+}
+
+/// The dock highlights the app in the foreground, as the taskbar does.
+fn emit_dock_foreground() {
+    if let (Some(app_handle), Some(hwnd)) = (WINDOW_CHANGE_APP_HANDLE.get(), dock_foreground_hwnd())
+    {
+        let _ = app_handle.emit_to("dock", "dock-foreground-changed", hwnd);
+    }
+}
+
 unsafe extern "system" fn focus_event_proc(
     _hook: windows::Win32::UI::Accessibility::HWINEVENTHOOK,
     _event: u32,
@@ -442,6 +479,7 @@ unsafe extern "system" fn focus_event_proc(
     }
     // Foreground moved — e.g. Snipping Tool opened/closed or got minimised.
     CAPTURE_RECHECK.store(true, Ordering::Relaxed);
+    emit_dock_foreground();
     use windows::Win32::UI::WindowsAndMessaging::{
         GetWindowLongW, IsWindow, GWL_EXSTYLE, WS_EX_TOOLWINDOW,
     };
@@ -577,6 +615,13 @@ unsafe extern "system" fn thumbnail_capture_proc(
     if hwnd.0.is_null() {
         return;
     }
+
+    // Minimizing the last window leaves no app in the foreground, and Windows
+    // sends no foreground event for that, so look again once it settles.
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        emit_dock_foreground();
+    });
 
     // Only the restore event is useful here. On MINIMIZESTART the window is
     // mid-animation and PrintWindow can capture a black frame, which would

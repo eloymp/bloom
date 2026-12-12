@@ -208,6 +208,7 @@ fn main() {
             open_battery_saver_settings,
             battery::get_battery_details,
             get_system_accent_color,
+            get_foreground_hwnd,
             get_windows_taskbar_colors,
             get_cpu_usage,
             get_ram_usage,
