@@ -41,15 +41,24 @@ body {
 	cursor: default; /* Reset cursor for whole container */
 }
 
+.settings-container.is-maximized {
+	border-radius: 0;
+	border: none;
+	box-shadow: none;
+}
+
 .title-bar {
 	display: flex;
 	justify-content: space-between;
-	align-items: center;
-	padding: 16px 18px 10px 18px;
+	align-items: flex-start;
+	height: 48px;
+	box-sizing: border-box;
+	padding: 0 0 0 18px;
 	-webkit-app-region: drag; /* Native drag handle */
 }
 
 .title-text {
+	margin-top: 18px;
 	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: -0.1px;
@@ -58,29 +67,59 @@ body {
 	pointer-events: none; /* Let drag through */
 }
 
-.close-btn {
-	-webkit-app-region: no-drag; /* Exclude from drag */
-	background: rgba(255, 255, 255, 0.08);
-	border: none;
-	color: var(--bloom-text, rgba(255, 255, 255, 0.8));
-	cursor: pointer; /* Change from grab to pointer */
-	width: 22px;
-	height: 22px;
-	border-radius: 50%;
+/* Windows 11 caption buttons (minimize / maximize / close) */
+.caption-buttons {
 	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+	-webkit-app-region: no-drag;
 	z-index: 10;
 }
 
-.close-btn:hover {
-	background: rgba(255, 255, 255, 0.15);
-	color: white;
-	transform: scale(1.05);
+.caption-btn {
+	width: 46px;
+	height: 32px;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	color: var(--bloom-text, rgba(255, 255, 255, 0.9));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: default;
+	transition: background-color 0.1s ease;
 }
 
-.close-btn-icon {
+.caption-btn:hover {
+	background: rgba(255, 255, 255, 0.0605);
+}
+
+.caption-btn:active {
+	background: rgba(255, 255, 255, 0.0419);
+	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.786));
+}
+
+.caption-btn--close {
+	border-top-right-radius: 11px;
+}
+
+.is-maximized .caption-btn--close {
+	border-top-right-radius: 0;
+}
+
+.caption-btn--close:hover {
+	background: #c42b1c;
+	color: #ffffff;
+}
+
+.caption-btn--close:active {
+	background: rgba(196, 43, 28, 0.9);
+	color: rgba(255, 255, 255, 0.7);
+}
+
+.caption-glyph {
+	font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
+	font-size: 10px;
+	line-height: 1;
 	pointer-events: none;
 }
 
@@ -1128,15 +1167,23 @@ input:checked + .slider:before {
 	opacity: 1;
 }
 
-/* Light mode overrides for close button */
-.light-mode .close-btn {
-	background: rgba(0, 0, 0, 0.05);
+/* Light mode overrides for caption buttons */
+.light-mode .caption-btn {
 	color: var(--bloom-text, #1c1c1e);
 }
 
-.light-mode .close-btn:hover {
-	background: rgba(0, 0, 0, 0.12);
-	color: #000000;
+.light-mode .caption-btn:hover {
+	background: rgba(0, 0, 0, 0.0373);
+}
+
+.light-mode .caption-btn:active {
+	background: rgba(0, 0, 0, 0.0241);
+}
+
+.light-mode .caption-btn--close:hover,
+.light-mode .caption-btn--close:active {
+	background: #c42b1c;
+	color: #ffffff;
 }
 
 /* Status Widget Config */

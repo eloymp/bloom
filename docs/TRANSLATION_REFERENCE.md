@@ -41,6 +41,9 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | --- | --- |
 | `settings.title` | Settings |
 | `settings.closeTitle` | Close Settings |
+| `settings.minimizeTitle` | Minimize |
+| `settings.maximizeTitle` | Maximize |
+| `settings.restoreTitle` | Restore Down |
 
 ## Settings → Tabs
 

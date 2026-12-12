@@ -19,6 +19,9 @@
 	"settings": {
 		"title": "Настройки",
 		"closeTitle": "Закрыть настройки",
+		"minimizeTitle": "Свернуть",
+		"maximizeTitle": "Развернуть",
+		"restoreTitle": "Восстановить",
 		"tabs": {
 			"general": "Общие",
 			"appearance": "Внешний вид",

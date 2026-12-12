@@ -19,6 +19,9 @@
   "settings": {
     "title": "Paramètres",
     "closeTitle": "Fermer les paramètres",
+    "minimizeTitle": "Réduire",
+    "maximizeTitle": "Agrandir",
+    "restoreTitle": "Restaurer",
     "tabs": {
       "general": "Général",
       "appearance": "Apparence",

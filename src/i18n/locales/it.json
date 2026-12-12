@@ -19,6 +19,9 @@
 	"settings": {
 		"title": "Impostazioni",
 		"closeTitle": "Chiudi impostazioni",
+		"minimizeTitle": "Riduci a icona",
+		"maximizeTitle": "Ingrandisci",
+		"restoreTitle": "Ripristina",
 		"tabs": {
 			"general": "Generali",
 			"appearance": "Aspetto",

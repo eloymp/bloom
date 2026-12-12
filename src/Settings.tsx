@@ -120,15 +120,64 @@ function SettingsApp() {
 		await closeSettings();
 	};
 
+	// Native-looking caption buttons: track maximized state for the icon and corners.
+	const [isMaximized, setIsMaximized] = useState(false);
+	useEffect(() => {
+		const sync = () => {
+			appWindow
+				.isMaximized()
+				.then(setIsMaximized)
+				.catch(() => {});
+		};
+		sync();
+		const unlisten = appWindow.onResized(sync);
+		return () => {
+			void unlisten.then((fn) => fn());
+		};
+	}, []);
+
 	return (
-		<div className="settings-container" style={{ zoom: settings.scale }} inert={isClosing}>
+		<div
+			className={`settings-container${isMaximized ? " is-maximized" : ""}`}
+			style={{ zoom: settings.scale }}
+			inert={isClosing}
+		>
 			<div className="title-bar" data-tauri-drag-region>
 				<span className="title-text" data-tauri-drag-region>
 					{t("settings.title")}
 				</span>
-				<button className="close-btn" onClick={handleClose} title={t("settings.closeTitle")}>
-					<X size={12} strokeWidth={1.5} className="close-btn-icon" />
-				</button>
+				<div className="caption-buttons">
+					<button
+						className="caption-btn"
+						onClick={() => void appWindow.minimize()}
+						title={t("settings.minimizeTitle")}
+						aria-label={t("settings.minimizeTitle")}
+					>
+						<span className="caption-glyph" aria-hidden="true">
+							{"\uE921"}
+						</span>
+					</button>
+					<button
+						className="caption-btn"
+						onClick={() => void appWindow.toggleMaximize()}
+						title={t(isMaximized ? "settings.restoreTitle" : "settings.maximizeTitle")}
+						aria-label={t(isMaximized ? "settings.restoreTitle" : "settings.maximizeTitle")}
+					>
+						<span className="caption-glyph" aria-hidden="true">
+							{isMaximized ? "\uE923" : "\uE922"}
+						</span>
+					</button>
+					<button
+						className="caption-btn caption-btn--close"
+						onClick={handleClose}
+						title={t("settings.closeTitle")}
+						aria-label={t("settings.closeTitle")}
+					>
+						<span className="caption-glyph" aria-hidden="true">
+							{"\uE8BB"}
+						</span>
+					</button>
+				</div>
 			</div>
 
 			<div className="settings-body">
