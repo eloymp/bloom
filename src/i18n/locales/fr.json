@@ -50,6 +50,8 @@
       "launchAtLoginDesc": "Ouvrir Bloom automatiquement",
       "time24h": "Format 24 heures",
       "time24hDesc": "Afficher l’heure sur 24 heures",
+      "clockSeconds": "Afficher les secondes",
+      "clockSecondsDesc": "Afficher les secondes sur l’horloge du Notch",
       "lowBattery": "Alerte de batterie faible",
       "lowBatteryDesc": "Se déclenche à {{percent}} %",
       "reset": "Rétablir les valeurs par défaut",

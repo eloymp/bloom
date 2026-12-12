@@ -49,6 +49,8 @@
 			"launchAtLoginDesc": "Apri Bloom automaticamente all'avvio",
 			"time24h": "Formato 24 ore",
 			"time24hDesc": "Usa l'orologio nel formato 24 ore",
+			"clockSeconds": "Mostra secondi",
+			"clockSecondsDesc": "Mostra i secondi nell'orologio del notch",
 			"lowBattery": "Avviso batteria scarica",
 			"lowBatteryDesc": "Attiva al {{percent}}%",
 			"reset": "Ripristina impostazioni predefinite",

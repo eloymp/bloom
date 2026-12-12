@@ -145,13 +145,20 @@ function NotchPreview({
 				: feature === "resting"
 					? Math.min(
 							420,
-							Math.max(300, 200 + widgets.length * 50 - (settings.timeFormat24h ? 16 : 0))
+							Math.max(
+								300,
+								200 +
+									widgets.length * 50 -
+									(settings.timeFormat24h ? 16 : 0) +
+									(settings.clockShowSeconds ? 20 : 0)
+							)
 						)
 					: 180;
 	const lowBattery = 15 <= settings.lowBatteryThreshold;
-	const clock = new Date(2024, 0, 1, 15, 42).toLocaleTimeString(getLocale(), {
+	const clock = new Date(2024, 0, 1, 15, 42, 7).toLocaleTimeString(getLocale(), {
 		hour: "2-digit",
 		minute: "2-digit",
+		...(settings.clockShowSeconds ? { second: "2-digit" } : {}),
 		hour12: !settings.timeFormat24h
 	});
 	const renderWidget = (id: string) => {
@@ -567,6 +574,7 @@ export function FeaturePreview({ tab, settings, focus }: FeaturePreviewProps) {
 			general: {
 				"launch-at-login": "clock",
 				"24-hour-time": "clock",
+				"clock-seconds": "clock",
 				"low-battery-alert": "battery"
 			},
 			appearance: {

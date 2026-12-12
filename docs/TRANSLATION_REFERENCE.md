@@ -82,6 +82,8 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.general.launchAtLoginDesc` | Open Bloom automatically |
 | `settings.general.time24h` | 24-Hour Time |
 | `settings.general.time24hDesc` | Use 24-hour clock format |
+| `settings.general.clockSeconds` | Show Seconds |
+| `settings.general.clockSecondsDesc` | Show seconds on the notch clock |
 | `settings.general.lowBattery` | Low Battery Alert |
 | `settings.general.lowBatteryDesc` | Trigger at {{percent}}% |
 | `settings.general.reset` | Reset to Defaults |

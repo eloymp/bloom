@@ -50,6 +50,8 @@
 			"launchAtLoginDesc": "Abrir Bloom automáticamente",
 			"time24h": "Formato de 24 horas",
 			"time24hDesc": "Usar el reloj de 24 horas",
+			"clockSeconds": "Mostrar segundos",
+			"clockSecondsDesc": "Mostrar los segundos en el reloj del notch",
 			"lowBattery": "Alerta de batería baja",
 			"lowBatteryDesc": "Avisar al {{percent}}%",
 			"reset": "Restablecer valores predeterminados",

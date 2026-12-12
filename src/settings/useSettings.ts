@@ -104,6 +104,9 @@ export function useSettings() {
 	const [timeFormat24h, setTimeFormat24h] = useState(
 		() => localStorage.getItem("bloom-time-format-24h") === "true"
 	);
+	const [clockShowSeconds, setClockShowSeconds] = useState(
+		() => localStorage.getItem("bloom-clock-show-seconds") === "true"
+	);
 	const [statusWidgets, setStatusWidgets] = useState<WidgetConfig>({
 		left: [],
 		right: ["battery"]
@@ -243,6 +246,7 @@ export function useSettings() {
 			apply(getVal("bloom-corners-enabled"), setCornersEnabled, readBool);
 			setEdgeShineEnabled(getVal("bloom-edge-shine-enabled") !== "false");
 			apply(getVal("bloom-time-format-24h"), setTimeFormat24h, readBool);
+			apply(getVal("bloom-clock-show-seconds"), setClockShowSeconds, readBool);
 			apply(getVal("bloom-volume-edge-enabled"), setVolumeEdgeEnabled, readBool);
 			apply(getVal("bloom-brightness-edge-enabled"), setBrightnessEdgeEnabled, readBool);
 			apply(getVal("bloom-dock-enabled"), setDockEnabled, readBool);
@@ -391,6 +395,7 @@ export function useSettings() {
 		"bloom-corners-enabled": setCornersEnabled,
 		"bloom-edge-shine-enabled": setEdgeShineEnabled,
 		"bloom-time-format-24h": setTimeFormat24h,
+		"bloom-clock-show-seconds": setClockShowSeconds,
 		"bloom-low-battery-threshold": setLowBatteryThreshold,
 		"bloom-scale": setScale,
 		"bloom-volume-overlay-enabled": setVolumeOverlayEnabled,
@@ -578,6 +583,12 @@ export function useSettings() {
 		const next = !timeFormat24h;
 		setTimeFormat24h(next);
 		saveSetting("bloom-time-format-24h", String(next));
+	};
+
+	const toggleClockShowSeconds = () => {
+		const next = !clockShowSeconds;
+		setClockShowSeconds(next);
+		saveSetting("bloom-clock-show-seconds", String(next));
 	};
 
 	const toggleDock = () => {
@@ -873,6 +884,8 @@ export function useSettings() {
 		handleThresholdChange,
 		timeFormat24h,
 		toggleTimeFormat24h,
+		clockShowSeconds,
+		toggleClockShowSeconds,
 		scale,
 		handleScaleChange,
 		cornersEnabled,

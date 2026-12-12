@@ -50,6 +50,8 @@
 			"launchAtLoginDesc": "Open Bloom automatically",
 			"time24h": "24-Hour Time",
 			"time24hDesc": "Use 24-hour clock format",
+			"clockSeconds": "Show Seconds",
+			"clockSecondsDesc": "Show seconds on the notch clock",
 			"lowBattery": "Low Battery Alert",
 			"lowBatteryDesc": "Trigger at {{percent}}%",
 			"reset": "Reset to Defaults",

@@ -604,6 +604,9 @@ function App() {
 	const [timeFormat24h, setTimeFormat24h] = useState(
 		() => localStorage.getItem("bloom-time-format-24h") === "true"
 	);
+	const [clockShowSeconds, setClockShowSeconds] = useState(
+		() => localStorage.getItem("bloom-clock-show-seconds") === "true"
+	);
 
 	const [batteryLevel, setBatteryLevel] = useState(100);
 	const [isCharging, setIsCharging] = useState(false);
@@ -1122,6 +1125,7 @@ function App() {
 				setSettingsCornersEnabled(getVal("bloom-corners-enabled", "false") === "true");
 				setEdgeShineEnabled(getVal("bloom-edge-shine-enabled", "true") !== "false");
 				setTimeFormat24h(getVal("bloom-time-format-24h") === "true");
+				setClockShowSeconds(getVal("bloom-clock-show-seconds") === "true");
 
 				const thresholdStr = getVal("bloom-low-battery-threshold", "20");
 				if (thresholdStr) setLowBatteryThreshold(parseInt(thresholdStr as string));
@@ -1248,6 +1252,7 @@ function App() {
 				} catch {}
 			},
 			"bloom-time-format-24h": setTimeFormat24h,
+			"bloom-clock-show-seconds": (value) => setClockShowSeconds(String(value) === "true"),
 			"bloom-language": {
 				set: (value) => setLocale(resolveLanguage(String(value))),
 				defaultValue: "system"
@@ -2362,6 +2367,7 @@ function App() {
 				now.toLocaleTimeString(getLocale(), {
 					hour: "2-digit",
 					minute: "2-digit",
+					...(clockShowSeconds ? { second: "2-digit" } : {}),
 					hour12: !timeFormat24h
 				})
 			);
@@ -2373,7 +2379,7 @@ function App() {
 		return () => {
 			clearInterval(interval);
 		};
-	}, [timeFormat24h]);
+	}, [timeFormat24h, clockShowSeconds]);
 
 	// Battery API
 	useEffect(() => {
@@ -3054,8 +3060,8 @@ function App() {
 		(!musicActivityVisible || !settingsMusicCompactNotch);
 	const showCompactMusicIcons = isMusicMode || showMusicOnStatusHover;
 
-	// The 24-hour clock is ~16px narrower than the 12-hour one.
-	const clock24hTrim = timeFormat24h ? 16 : 0;
+	// The 24-hour clock is ~16px narrower than the 12-hour one; seconds add ~20px.
+	const clock24hTrim = (timeFormat24h ? 16 : 0) - (clockShowSeconds ? 20 : 0);
 
 	// Calculate width dynamically based on enabled features
 	const getDynamicWidth = () => {

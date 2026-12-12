@@ -49,6 +49,8 @@
 			"launchAtLoginDesc": "Автоматически открывать Bloom",
 			"time24h": "24-часовой формат",
 			"time24hDesc": "Использовать 24-часовой формат времени",
+			"clockSeconds": "Показывать секунды",
+			"clockSecondsDesc": "Показывать секунды на часах в notch",
 			"lowBattery": "Уведомление о низком заряде",
 			"lowBatteryDesc": "Срабатывает при {{percent}}%",
 			"reset": "Сбросить настройки",

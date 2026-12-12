@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
 	Power,
 	Clock,
+	Timer,
 	BatteryWarning,
 	RefreshCw,
 	RotateCcw,
@@ -18,6 +19,8 @@ interface GeneralTabProps {
 	toggleAutostart: () => void;
 	timeFormat24h: boolean;
 	toggleTimeFormat24h: () => void;
+	clockShowSeconds: boolean;
+	toggleClockShowSeconds: () => void;
 	lowBatteryThreshold: number;
 	handleThresholdChange: (val: number) => void;
 	restartBloom: () => void;
@@ -33,6 +36,8 @@ export function GeneralTab({
 	handleLanguageChange,
 	timeFormat24h,
 	toggleTimeFormat24h,
+	clockShowSeconds,
+	toggleClockShowSeconds,
 	lowBatteryThreshold,
 	handleThresholdChange,
 	restartBloom,
@@ -86,6 +91,18 @@ export function GeneralTab({
 				>
 					<label className="toggle-switch">
 						<input type="checkbox" checked={timeFormat24h} onChange={toggleTimeFormat24h} />
+						<span className="slider"></span>
+					</label>
+				</SettingRow>
+
+				<SettingRow
+					previewId="clock-seconds"
+					icon={Timer}
+					label={t("settings.general.clockSeconds")}
+					desc={t("settings.general.clockSecondsDesc")}
+				>
+					<label className="toggle-switch">
+						<input type="checkbox" checked={clockShowSeconds} onChange={toggleClockShowSeconds} />
 						<span className="slider"></span>
 					</label>
 				</SettingRow>

@@ -247,6 +247,8 @@ function SettingsApp() {
 							handleLanguageChange={settings.handleLanguageChange}
 							timeFormat24h={settings.timeFormat24h}
 							toggleTimeFormat24h={settings.toggleTimeFormat24h}
+							clockShowSeconds={settings.clockShowSeconds}
+							toggleClockShowSeconds={settings.toggleClockShowSeconds}
 							lowBatteryThreshold={settings.lowBatteryThreshold}
 							handleThresholdChange={settings.handleThresholdChange}
 							restartBloom={settings.restartBloom}

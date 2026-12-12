@@ -2235,11 +2235,15 @@ pub fn refresh_main_interaction(app_handle: &AppHandle) {
     update_main_interaction(app_handle, pt, now_ms(), fg_fs);
 }
 
-/// True while a screen-capture UI (Windows Snipping Tool) has a visible window.
+/// True while a screen-capture UI (Windows Snipping Tool) is capturing.
 /// Bloom's notch sits exactly where that toolbar lives, so it must get out of
 /// the way even if the capture window isn't recognised as fullscreen.
+///
+/// Only the capture overlay and its toolbar are topmost; the Snipping Tool's
+/// ordinary app window is not. Requiring topmost keeps the dock usable while
+/// the app is merely open.
 unsafe extern "system" fn capture_ui_enum_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-    use windows::Win32::UI::WindowsAndMessaging::IsIconic;
+    use windows::Win32::UI::WindowsAndMessaging::{IsIconic, WS_EX_TOPMOST};
     let found = &mut *(lparam.0 as *mut bool);
     if *found {
         return BOOL(0);
@@ -2247,6 +2251,7 @@ unsafe extern "system" fn capture_ui_enum_proc(hwnd: HWND, lparam: LPARAM) -> BO
     if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
         return BOOL(1);
     }
+    let topmost = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0 != 0;
 
     let mut pid = 0u32;
     GetWindowThreadProcessId(hwnd, Some(&mut pid));
@@ -2264,9 +2269,9 @@ unsafe extern "system" fn capture_ui_enum_proc(hwnd: HWND, lparam: LPARAM) -> BO
             {
                 let path = String::from_utf16_lossy(&buf[..len as usize]).to_lowercase();
                 let name = path.rsplit('\\').next().unwrap_or("");
-                if name == "snippingtool.exe"
-                    || name == "screenclippinghost.exe"
-                    || name == "screensketch.exe"
+                // ScreenClippingHost only ever hosts the capture overlay.
+                if name == "screenclippinghost.exe"
+                    || (topmost && (name == "snippingtool.exe" || name == "screensketch.exe"))
                 {
                     *found = true;
                 }
@@ -2282,7 +2287,7 @@ unsafe extern "system" fn capture_ui_enum_proc(hwnd: HWND, lparam: LPARAM) -> BO
         let class = std::str::from_utf8(&class_buf[..len as usize])
             .unwrap_or("")
             .to_lowercase();
-        if class.contains("snipping") {
+        if topmost && class.contains("snipping") {
             *found = true;
         }
     }
