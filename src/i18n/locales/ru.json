@@ -138,11 +138,11 @@
 			"volume": "Индикатор громкости",
 			"volumeDesc": "Оверлей громкости Bloom",
 			"volumeEdge": "При наведении на край",
-			"volumeEdgeDesc": "Выезжать слева",
+			"volumeEdgeDesc": "Появляется у верхнего края, слева от notch",
 			"brightness": "Индикатор яркости",
 			"brightnessDesc": "Оверлей яркости Bloom",
 			"brightnessEdge": "При наведении на край",
-			"brightnessEdgeDesc": "Выезжать справа"
+			"brightnessEdgeDesc": "Появляется у верхнего края, справа от notch"
 		},
 		"about": {
 			"version": "Версия {{version}}",
@@ -244,7 +244,9 @@
 			"notchMode": "Режим выреза",
 			"cycleNotchMode": "Переключить режим выреза: {{fixed}} / {{smart}} / {{peek}}",
 			"focusDnd": "Фокус / Не беспокоить: {{state}}",
+			"doNotDisturb": "Не беспокоить",
 			"energySaver": "Энергосбережение: {{state}} — нажмите, чтобы открыть настройки",
+			"energySaverLabel": "Экономия энергии",
 			"systemTray": "Системный трей",
 			"notificationCenter": "Центр уведомлений",
 			"bloomSettings": "Настройки Bloom",

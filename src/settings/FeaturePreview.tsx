@@ -338,17 +338,12 @@ function NotchPreview({
 function OverlayPreview({ feature, settings }: { feature: Feature; settings: Settings }) {
 	useTranslation();
 	const [value, setValue] = useState(feature === "volume" ? 64 : 78);
-	const [mixerOpen, setMixerOpen] = useState(false);
-	const [appVolume, setAppVolume] = useState(52);
-	const [appMuted, setAppMuted] = useState(false);
 	const volume = feature === "volume";
 	const enabled = volume ? settings.volumeOverlayEnabled : settings.brightnessOverlayEnabled;
 	const edgeEnabled = volume ? settings.volumeEdgeEnabled : settings.brightnessEdgeEnabled;
 	const changeBar = (event: React.PointerEvent<HTMLDivElement>) => {
 		const rect = event.currentTarget.getBoundingClientRect();
-		setValue(
-			Math.max(0, Math.min(100, Math.round((1 - (event.clientY - rect.top) / rect.height) * 100)))
-		);
+		setValue(Math.max(0, Math.min(100, Math.round(((event.clientX - rect.left) / rect.width) * 100))));
 	};
 	if (!enabled)
 		return (
@@ -356,6 +351,7 @@ function OverlayPreview({ feature, settings }: { feature: Feature; settings: Set
 				{t(volume ? "preview.volumeOff" : "preview.brightnessOff")}
 			</div>
 		);
+	// The HUD hangs from the top edge: volume left of the notch, brightness right.
 	return (
 		<div
 			className={
@@ -365,19 +361,28 @@ function OverlayPreview({ feature, settings }: { feature: Feature; settings: Set
 			}
 		>
 			<motion.div
-				className={`settings-preview-overlay ${volume ? "volume-notch-wrapper" : "brightness-notch-wrapper"}`}
-				initial={{ x: volume ? -55 : 55, opacity: 0 }}
-				animate={{ x: 0, opacity: 1 }}
+				className="settings-preview-overlay top-hud"
+				style={{ transformOrigin: "top center" }}
+				initial={{ scaleY: 0, opacity: 0 }}
+				animate={{ scaleY: 1, opacity: 1 }}
 				transition={{ type: "spring", stiffness: 430, damping: 30 }}
 			>
-				<EdgeSurface edge={volume ? "left" : "right"} />
-				<div
-					className={volume ? "volume-notch" : "brightness-notch"}
-					style={volume && mixerOpen ? { width: 102 } : undefined}
-				>
-					<div className={volume ? "volume-notch-content-group" : "brightness-notch-content-group"}>
+				<div className="top-hud-shell" style={{ width: 260, height: 40 }}>
+					<EdgeSurface edge="top" />
+					<div className="top-hud-row">
+						{volume ? (
+							<span className="volume-notch-action" aria-hidden="true">
+								<span className="volume-notch-action-icon">
+									<Volume2 size={18} />
+								</span>
+							</span>
+						) : (
+							<div className="brightness-notch-icon">
+								<Sun size={18} />
+							</div>
+						)}
 						<div
-							className={`${volume ? "volume-notch-bar" : "brightness-notch-bar"} settings-preview-hud-bar`}
+							className="top-hud-bar settings-preview-hud-bar"
 							role="slider"
 							aria-label={t(volume ? "preview.sampleVolume" : "preview.sampleBrightness")}
 							aria-valuemin={0}
@@ -395,91 +400,10 @@ function OverlayPreview({ feature, settings }: { feature: Feature; settings: Set
 									setValue((v) => Math.max(0, v - 5));
 							}}
 						>
-							<div
-								className={volume ? "volume-notch-fill" : "brightness-notch-fill"}
-								style={{ height: `${value}%` }}
-							/>
+							<div className="top-hud-fill" style={{ width: `${value}%` }} />
 						</div>
-						{volume ? (
-							<button
-								type="button"
-								className="volume-notch-action"
-								aria-label={t("ui.featurePreview.sampleVolumeMixer")}
-								onClick={() => setMixerOpen((open) => !open)}
-							>
-								<Volume2 size={16} />
-							</button>
-						) : (
-							<div className="brightness-notch-icon">
-								<Sun size={18} />
-							</div>
-						)}
+						<span className="top-hud-percent">{value}%</span>
 					</div>
-					{volume && mixerOpen && (
-						<div className="volume-mixer-panel" style={{ width: 60 }}>
-							<div className="volume-mixer-list" style={{ gridTemplateColumns: "1fr" }}>
-								<div className="volume-mixer-tile">
-									<div
-										className="volume-mixer-bar settings-preview-hud-bar"
-										role="slider"
-										tabIndex={0}
-										aria-label={t("ui.featurePreview.sampleAppVolume")}
-										aria-valuemin={0}
-										aria-valuemax={100}
-										aria-valuenow={appMuted ? 0 : appVolume}
-										onPointerDown={(event) => {
-											const rect = event.currentTarget.getBoundingClientRect();
-											setAppVolume(
-												Math.max(
-													0,
-													Math.min(
-														100,
-														Math.round((1 - (event.clientY - rect.top) / rect.height) * 100)
-													)
-												)
-											);
-											setAppMuted(false);
-										}}
-										onPointerMove={(event) => {
-											if (event.buttons) {
-												const rect = event.currentTarget.getBoundingClientRect();
-												setAppVolume(
-													Math.max(
-														0,
-														Math.min(
-															100,
-															Math.round((1 - (event.clientY - rect.top) / rect.height) * 100)
-														)
-													)
-												);
-											}
-										}}
-										onKeyDown={(event) => {
-											if (event.key === "ArrowUp") setAppVolume((v) => Math.min(100, v + 5));
-											if (event.key === "ArrowDown") setAppVolume((v) => Math.max(0, v - 5));
-										}}
-									>
-										<div
-											className="volume-mixer-fill"
-											style={{ height: `${appMuted ? 0 : appVolume}%` }}
-										/>
-									</div>
-									<button
-										type="button"
-										className={`volume-mixer-action${appMuted ? " muted" : ""}`}
-										aria-label={
-											appMuted
-												? t("ui.featurePreview.unmuteSampleApp")
-												: t("ui.featurePreview.muteSampleApp")
-										}
-										onClick={() => setAppMuted((muted) => !muted)}
-									>
-										<span className="volume-mixer-action-fallback">{"M"}</span>
-									</button>
-								</div>
-							</div>
-						</div>
-					)}
 				</div>
 			</motion.div>
 		</div>

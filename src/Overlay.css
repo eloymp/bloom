@@ -44,75 +44,90 @@ body,
 	object-fit: contain;
 }
 
-/* ─── Volume Notch (Left Edge) ──────────────────────────────────────────── */
+/* ─── Volume and Brightness HUDs (top edge) ─────────────────────────────── */
 
-.volume-notch-wrapper {
+/* Centred on its point along the top edge (see VOLUME_HUD_CENTER in Overlay.tsx). */
+.top-hud-anchor {
 	position: fixed;
-	left: 0;
-	top: 50%;
-	transform: translateY(-50%);
+	top: 0;
+	transform: translateX(-50%);
+}
+
+.top-hud {
+	position: relative;
 	overflow: visible;
-	transform-origin: left center;
 	--surface-bg: var(--bloom-bg, rgba(0, 0, 0, 0.8));
 	isolation: isolate;
 }
 
-.volume-notch {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: space-between;
-	padding: 16px 0 14px;
-	border-radius: 0 18px 18px 0;
-	width: 42px;
-	height: 196px;
+/* The bar hangs from the edge like the notch; the mixer drops below it. */
+.top-hud-shell {
 	position: relative;
+	box-sizing: border-box;
+	border-radius: 0 0 18px 18px;
 	pointer-events: auto;
 	overflow: hidden;
+	color: var(--bloom-text, white);
 }
 
-/* The card and its flares are painted by the EdgeSurface in the wrapper
-   (see components/EdgeSurface.css), outside the card so its
-   `overflow: hidden` can clip the mixer while the card grows. */
-.volume-notch-wrapper > .edge-surface {
-	border-radius: 0 18px 18px 0;
-}
-
-.volume-notch-content-group {
+.top-hud-row {
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	justify-content: space-between;
-	height: 100%;
-	width: 42px;
-	align-self: flex-start;
-	flex-shrink: 0;
+	gap: 10px;
+	height: 40px;
+	padding: 0 14px 0 10px;
+	box-sizing: border-box;
 }
 
-.volume-notch-bar {
-	width: 10px;
-	flex: 1;
-	min-height: 0;
-	background: rgba(255, 255, 255, 0.2);
-	border-radius: 20px;
+.top-hud-bar {
 	position: relative;
+	flex: 1;
+	height: 8px;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.2);
 	overflow: hidden;
+	cursor: pointer;
 }
 
-.volume-notch-fill {
+/* A taller invisible strip so the thin bar is easy to grab. */
+.top-hud-bar::before {
+	content: "";
 	position: absolute;
+	left: 0;
+	right: 0;
+	top: -10px;
+	bottom: -10px;
+}
+
+.top-hud-fill {
+	position: absolute;
+	top: 0;
 	bottom: 0;
 	left: 0;
-	width: 100%;
 	background: var(--bloom-text, white);
-	border-radius: 20px;
+	border-radius: 4px;
+	pointer-events: none;
+}
+
+.top-hud-percent {
+	width: 40px;
+	text-align: right;
+	font-size: 13px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	font-family:
+		"Segoe UI Variable",
+		"Segoe UI",
+		-apple-system,
+		sans-serif;
 }
 
 .volume-notch-action {
 	position: relative;
-	width: 100%;
-	height: 20px;
-	margin-top: 2px;
+	width: 28px;
+	height: 28px;
+	flex: none;
+	border-radius: 8px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -124,8 +139,7 @@ body,
 }
 
 .volume-notch-action-icon,
-.volume-notch-action-mixer,
-.volume-notch-action-percent {
+.volume-notch-action-mixer {
 	position: absolute;
 	display: flex;
 	align-items: center;
@@ -144,16 +158,9 @@ body,
 	transform: scale(0.82);
 }
 
-.volume-notch-action-percent {
-	font-size: 10px;
-	font-weight: 700;
-	font-family:
-		"Inter",
-		-apple-system,
-		BlinkMacSystemFont,
-		"Segoe UI",
-		sans-serif;
-	letter-spacing: -0.02em;
+.volume-notch-action:hover,
+.volume-notch-action.active {
+	background: color-mix(in srgb, var(--bloom-text, white) 12%, transparent);
 }
 
 .volume-notch-action:hover .volume-notch-action-icon {
@@ -171,29 +178,21 @@ body,
 	opacity: 0;
 }
 
-.volume-notch-action.showing-percent .volume-notch-action-icon,
-.volume-notch-action.showing-percent .volume-notch-action-mixer {
-	opacity: 0;
-}
-
-.volume-notch-action.showing-percent .volume-notch-action-percent {
-	opacity: 1;
-}
-
-/* ─── App Volume Mixer ──────────────────────────────────────────────────── */
+/* ─── App Volume Mixer (drops below the volume bar) ──────────────────────── */
 
 .volume-mixer-panel {
 	position: absolute;
-	left: 42px;
-	top: 0;
+	left: 0;
+	right: 0;
+	top: 40px;
 	bottom: 0;
-	/* Overridden inline with the dynamic width (grows with the app count). */
-	width: 204px;
 	display: flex;
 	flex-direction: column;
+	align-items: center;
 	pointer-events: auto;
 	overflow: hidden;
 	z-index: 2;
+	border-top: 1px solid var(--bloom-border, rgba(255, 255, 255, 0.12));
 }
 
 .volume-mixer-list {
@@ -203,12 +202,12 @@ body,
 	/* Rows share the height until they hit the tile minimum, then the list scrolls. */
 	grid-auto-rows: minmax(70px, 1fr);
 	gap: 4px;
+	justify-content: center;
 	width: 100%;
+	box-sizing: border-box;
 	flex: 1;
 	min-height: 0;
-	/* Aligns the tile sliders with the main bar (17px from the card top) and
-	   the tile logos with the main action button. */
-	padding: 16px 8px 14px;
+	padding: 12px 8px 12px;
 	overflow-y: auto;
 	overflow-x: hidden;
 	scrollbar-width: thin;
@@ -345,69 +344,14 @@ body,
 	opacity: 1;
 }
 
-/* ─── Brightness Notch (Right Edge) ─────────────────────────────────────── */
-
-.brightness-notch-wrapper {
-	position: fixed;
-	right: 0;
-	top: 50%;
-	transform: translateY(-50%);
-	overflow: visible;
-	transform-origin: right center;
-}
-
-.brightness-notch {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: space-between;
-	padding: 16px 0;
-	border-radius: 18px 0 0 18px;
-	width: 42px;
-	height: 196px;
-	position: relative;
-	pointer-events: auto;
-	/* Painted by its EdgeSurface child (see components/EdgeSurface.css). */
-	--surface-bg: var(--bloom-bg, rgba(0, 0, 0, 0.8));
-	isolation: isolate;
-}
-
-.brightness-notch-content-group {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: space-between;
-	height: 100%;
-	width: 100%;
-}
-
-.brightness-notch-bar {
-	width: 10px;
-	height: 136px;
-	background: rgba(255, 255, 255, 0.2);
-	border-radius: 20px;
-	position: relative;
-	overflow: hidden;
-	margin-top: 4px;
-}
-
-.brightness-notch-fill {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	background: var(--bloom-text, white);
-	border-radius: 20px;
-}
-
 .brightness-notch-icon {
-	width: 20px;
-	height: 20px;
+	width: 28px;
+	height: 28px;
+	flex: none;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	color: var(--bloom-text, rgba(255, 255, 255, 0.95));
-	margin-top: 10px;
 }
 
 .brightness-icon-container {
@@ -420,7 +364,6 @@ body,
 
 /* ─── Light Mode ────────────────────────────────────────────────────────── */
 
-.light-mode .volume-notch-bar,
-.light-mode .brightness-notch-bar {
+.light-mode .top-hud-bar {
 	background: rgba(0, 0, 0, 0.12);
 }

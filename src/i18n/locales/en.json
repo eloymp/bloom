@@ -142,11 +142,11 @@
 			"volume": "Volume HUD",
 			"volumeDesc": "Bloom volume overlay",
 			"volumeEdge": "Show on Edge Hover",
-			"volumeEdgeDesc": "Slide in from left edge",
+			"volumeEdgeDesc": "Appears from the top edge, left of the notch",
 			"brightness": "Brightness HUD",
 			"brightnessDesc": "Bloom brightness overlay",
 			"brightnessEdge": "Show on Edge Hover",
-			"brightnessEdgeDesc": "Slide in from right edge"
+			"brightnessEdgeDesc": "Appears from the top edge, right of the notch"
 		},
 		"about": {
 			"version": "Version {{version}}",
@@ -258,7 +258,9 @@
 			"notchMode": "Notch Mode",
 			"cycleNotchMode": "Cycle notch mode: {{fixed}} / {{smart}} / {{peek}}",
 			"focusDnd": "Focus / DND: {{state}}",
+			"doNotDisturb": "Do not disturb",
 			"energySaver": "Energy Saver: {{state}} — Click to open Settings",
+			"energySaverLabel": "Energy saver",
 			"systemTray": "System Tray",
 			"notificationCenter": "Notification Center",
 			"bloomSettings": "Bloom Settings",

@@ -490,18 +490,17 @@ body {
 	transform-origin: bottom center;
 }
 
+/* The stretch of the top edge that reveals the HUD. */
 .settings-preview-overlay-frame.edge-on::after {
 	content: "";
 	position: absolute;
-	top: 12px;
-	bottom: 12px;
-	width: 2px;
+	top: 0;
+	left: 24px;
+	right: 24px;
+	height: 2px;
 	background: var(--bloom-accent, #007aff);
 	opacity: 0.75;
 }
-
-.settings-preview-overlay-frame.left.edge-on::after { left: 0; }
-.settings-preview-overlay-frame.right.edge-on::after { right: 0; }
 
 .settings-preview-dock-anchor {
 	position: absolute;
@@ -520,21 +519,20 @@ body {
 
 .settings-preview-overlay-frame {
 	position: absolute;
-	top: 5px;
-	transform: scale(0.7);
+	top: 0;
+	transform: translateX(-50%) scale(0.8);
+	transform-origin: top center;
 }
 
 .settings-preview-overlay-frame.left {
-	left: 0;
-	transform-origin: top left;
+	left: 28%;
 }
 
 .settings-preview-overlay-frame.right {
-	right: 0;
-	transform-origin: top right;
+	left: 72%;
 }
 
-.settings-preview-hud-bar { cursor: ns-resize; touch-action: none; }
+.settings-preview-hud-bar { cursor: ew-resize; touch-action: none; }
 .settings-preview-hud-bar:focus-visible { outline: 2px solid var(--bloom-accent, #007aff); outline-offset: 3px; }
 
 .feature-preview-stage .settings-preview-overlay {

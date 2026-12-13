@@ -140,11 +140,11 @@
 			"volume": "HUD de volumen",
 			"volumeDesc": "Indicador de volumen de Bloom",
 			"volumeEdge": "Mostrar al pasar por el borde",
-			"volumeEdgeDesc": "Aparece desde el borde izquierdo",
+			"volumeEdgeDesc": "Aparece desde el borde superior, a la izquierda del notch",
 			"brightness": "HUD de brillo",
 			"brightnessDesc": "Indicador de brillo de Bloom",
 			"brightnessEdge": "Mostrar al pasar por el borde",
-			"brightnessEdgeDesc": "Aparece desde el borde derecho"
+			"brightnessEdgeDesc": "Aparece desde el borde superior, a la derecha del notch"
 		},
 		"about": {
 			"version": "Versión {{version}}",
@@ -247,7 +247,9 @@
 			"notchMode": "Modo del notch",
 			"cycleNotchMode": "Cambiar modo del notch: {{fixed}} / {{smart}} / {{peek}}",
 			"focusDnd": "Concentración / No molestar: {{state}}",
+			"doNotDisturb": "No molestar",
 			"energySaver": "Ahorro de energía: {{state}} — Haz clic para abrir Configuración",
+			"energySaverLabel": "Ahorro de energía",
 			"systemTray": "Bandeja del sistema",
 			"notificationCenter": "Centro de notificaciones",
 			"bloomSettings": "Configuración de Bloom",

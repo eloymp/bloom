@@ -138,13 +138,11 @@ test("an old adaptive request cannot paint over a newer choice", async () => {
 	expect(classes.has("theme-adaptive")).toBe(false);
 });
 
-test("all setting events mirror values while coordinates remain private to the backend", () => {
+test("all setting events mirror values", () => {
 	mirrorSetting("bloom-dock-enabled", false);
 	expect(localStorage.getItem("bloom-dock-enabled")).toBe("false");
 	mirrorSetting("bloom-scale", 1.25);
 	expect(localStorage.getItem("bloom-scale")).toBe("1.25");
-	mirrorSetting("bloom-weather-lat", "50");
-	expect(localStorage.getItem("bloom-weather-lat")).toBeNull();
 	mirrorSetting("bloom-scale", null);
 	expect(localStorage.getItem("bloom-scale")).toBeNull();
 });

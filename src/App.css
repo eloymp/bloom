@@ -296,6 +296,12 @@ img {
 	transition: transform 0.1s ease;
 }
 
+/* Invisible copy of the clock that sizes its container (see App.tsx). */
+.time.time-sizer {
+	position: static;
+	visibility: hidden;
+}
+
 .time-flip-container:hover .time {
 	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.8));
 }
@@ -857,12 +863,6 @@ img {
 	outline-offset: 2px;
 }
 
-.cc-classic-slider-label .cc-level-toggle {
-	min-width: 22px;
-	width: 22px;
-	height: 22px;
-	flex-shrink: 0;
-}
 
 .month-year {
 	font-size: 13px;
@@ -1540,10 +1540,11 @@ img {
 	height: calc(100% - 36px);
 	box-sizing: border-box;
 	z-index: 2;
-	padding: 12px 14px 12px 14px;
+	padding: 12px 16px 14px;
 	display: flex;
 	flex-direction: column;
-	justify-content: space-between;
+	justify-content: flex-start;
+	gap: 14px;
 	align-items: center;
 	color: var(--bloom-text, white);
 	border-radius: 0 0 18px 18px;
@@ -1872,266 +1873,151 @@ img {
 }
 
 /* Pills Grid */
-.cc-pills-grid {
+/* Quick settings grid, Windows 11 style: a wide button, its name below. */
+.cc-qs-grid {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 10px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px 10px;
 	width: 100%;
-	height: 78px;
 }
 
-.cc-pill-tile {
+.cc-qs-item {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 8px;
-	padding: 5px 8px;
-	border-radius: 999px;
-	background: var(--bloom-group-bg, rgba(255, 255, 255, 0.04));
-	border: 1px solid var(--bloom-border, rgba(255, 255, 255, 0.02));
-	cursor: pointer;
-	transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-	user-select: none;
-	height: 34px;
-	box-sizing: border-box;
+	min-width: 0;
+	text-align: center;
 }
 
-.cc-pill-tile:hover {
-	background: var(--bloom-border, rgba(255, 255, 255, 0.08));
-	transform: translateY(-0.5px);
-}
-
-.cc-pill-tile:active {
-	transform: scale(0.98);
-}
-
-.cc-pill-icon-wrapper {
+.cc-qs-btn {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	width: 100%;
+	height: 48px;
+	box-sizing: border-box;
+	padding: 0;
+	border: 1px solid var(--bloom-border, rgba(255, 255, 255, 0.08));
+	border-radius: 10px;
+	background: var(--bloom-group-bg, rgba(255, 255, 255, 0.06));
+	color: var(--bloom-text, white);
+	cursor: pointer;
+	overflow: hidden;
+	transition:
+		background 0.15s ease,
+		transform 0.1s ease;
+}
+
+button.cc-qs-btn:hover,
+.cc-qs-btn.split > button:hover {
+	background: color-mix(in srgb, var(--bloom-text, white) 12%, transparent);
+}
+
+button.cc-qs-btn:active,
+.cc-qs-btn.split > button:active {
+	transform: scale(0.97);
+}
+
+.cc-qs-btn svg {
 	width: 20px;
 	height: 20px;
-	border-radius: 50%;
-	background: var(--bloom-group-bg, rgba(255, 255, 255, 0.08));
-	color: var(--bloom-text, rgba(255, 255, 255, 0.9));
-	transition: all 0.15s ease;
 }
 
-.cc-pill-icon-wrapper svg {
-	width: 12px;
-	height: 12px;
+.cc-qs-btn.split {
+	cursor: default;
 }
 
-.cc-pill-info {
+.cc-qs-btn.split > button {
 	display: flex;
-	flex-direction: column;
-	min-width: 0;
-	line-height: 1.15;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
 }
 
-.cc-pill-title {
-	font-size: 9px;
-	font-weight: 600;
-	color: var(--bloom-text, rgba(255, 255, 255, 0.9));
+.cc-qs-main {
+	flex: 1;
 }
 
-.cc-pill-status {
-	font-size: 7.5px;
-	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.4));
-	font-weight: 500;
-	/* The connected network's name can be long. */
+.cc-qs-more {
+	width: 30px;
+	flex: none;
+	border-left: 1px solid color-mix(in srgb, currentColor 22%, transparent) !important;
+}
+
+.cc-qs-more svg {
+	width: 14px;
+	height: 14px;
+}
+
+.cc-qs-btn.active {
+	background: var(--bloom-text, white);
+	border-color: var(--bloom-text, white);
+	color: var(--bloom-bg-expanded, black);
+}
+
+button.cc-qs-btn.active:hover,
+.cc-qs-btn.active.split > button:hover {
+	background: color-mix(in srgb, var(--bloom-text, white) 88%, transparent);
+}
+
+.cc-qs-label,
+.cc-qs-status {
+	max-width: 100%;
+	font-size: 12px;
+	line-height: 16px;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
-/* Active Monochrome pill states */
-.cc-pill-tile.active {
-	background: var(--bloom-text, rgba(255, 255, 255, 0.95));
-	border-color: var(--bloom-text, rgba(255, 255, 255, 0.95));
+.cc-qs-label {
+	margin-top: 6px;
+	font-weight: 500;
+	color: var(--bloom-text, white);
 }
 
-.cc-pill-tile.active .cc-pill-title {
-	color: var(--bloom-bg-expanded, rgba(0, 0, 0, 0.9));
-}
-
-.cc-pill-tile.active .cc-pill-status {
-	color: var(--bloom-bg-expanded, rgba(0, 0, 0, 0.5));
-}
-
-.cc-pill-tile.active .cc-pill-icon-wrapper {
-	background: var(--bloom-group-bg, rgba(0, 0, 0, 0.08));
-	color: var(--bloom-bg-expanded, #000);
-}
-
-/* Opens a tile's detail view from the controls panel. */
-.cc-pill-more {
-	margin-left: auto;
-	width: 18px;
-	height: 18px;
-	padding: 0;
-	flex: none;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: none;
-	border-radius: 6px;
-	background: transparent;
-	color: inherit;
-	opacity: 0.55;
-	cursor: pointer;
-	transition:
-		opacity 0.15s ease,
-		background 0.15s ease;
-}
-
-.cc-pill-more:hover {
-	opacity: 1;
-	background: var(--bloom-group-bg, rgba(255, 255, 255, 0.12));
-}
-
-.cc-pill-more svg {
-	width: 12px;
-	height: 12px;
-}
-
-.cc-pill-tile.active .cc-pill-more {
-	color: var(--bloom-bg-expanded, black);
-}
-
-/* Circular Actions Row */
-.cc-circular-actions-row {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	width: 100%;
-	padding: 0 4px;
-}
-
-.cc-circular-btn {
-	width: 32px;
-	height: 32px;
-	border-radius: 50%;
-	background: var(--bloom-group-bg, rgba(255, 255, 255, 0.04));
-	border: 1px solid var(--bloom-border, rgba(255, 255, 255, 0.02));
-	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.7));
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.cc-circular-btn:hover {
-	background: var(--bloom-border, rgba(255, 255, 255, 0.1));
-	color: var(--bloom-text, #fff);
-	transform: translateY(-1px);
-}
-
-.cc-circular-btn:active {
-	transform: scale(0.95) translateY(0);
-}
-
-.cc-circular-btn.active {
-	background: var(--bloom-text, #ffffff);
-	border-color: var(--bloom-text, #ffffff);
-	color: var(--bloom-bg-expanded, #000000);
-	box-shadow: 0 2px 8px var(--bloom-border, rgba(255, 255, 255, 0.1));
-}
-
-.cc-circular-btn.active:hover {
-	background: rgba(255, 255, 255, 0.9);
-}
-
-/* Classic Sliders Area */
-.cc-classic-sliders-area {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	width: 100%;
-}
-
-.cc-classic-slider-row {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: 100%;
-	height: 18px;
-	position: relative;
-}
-
-.cc-classic-slider-label {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	width: 86px;
-	flex-shrink: 0;
-	font-size: 9px;
-	font-weight: 600;
+.cc-qs-status {
 	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.65));
 }
 
-.cc-classic-slider-label svg {
-	opacity: 0.7;
-	width: 12px;
-	height: 12px;
+/* Footer: system shortcuts on the right, as on Windows 11. */
+.cc-qs-footer {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	padding-top: 8px;
+	border-top: 1px solid var(--bloom-border, rgba(255, 255, 255, 0.12));
 }
 
-.cc-classic-slider-track {
-	flex: 1;
-	height: 6px;
-	border-radius: 3px;
-	background: var(--bloom-group-bg, rgba(255, 255, 255, 0.08));
-	position: relative;
+.cc-qs-footer-btn {
+	width: 34px;
+	height: 34px;
 	display: flex;
 	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: none;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--bloom-text, white);
+	cursor: pointer;
 	transition: background 0.15s ease;
 }
 
-.cc-classic-slider-row:hover .cc-classic-slider-track {
-	background: var(--bloom-border, rgba(255, 255, 255, 0.12));
+.cc-qs-footer-btn:hover {
+	background: color-mix(in srgb, var(--bloom-text, white) 12%, transparent);
 }
 
-.cc-classic-fill {
-	background: var(--bloom-text, rgba(255, 255, 255, 0.9));
-	border-radius: 3px;
-	height: 100%;
-	position: absolute;
-	left: 0;
-	top: 0;
-	pointer-events: none;
-	transition:
-		width 0.05s linear,
-		background 0.15s ease;
-}
-
-.cc-classic-slider-row:hover .cc-classic-fill {
-	background: var(--bloom-text, #ffffff);
-	box-shadow: 0 0 4px var(--bloom-border, rgba(255, 255, 255, 0.15));
-}
-
-.cc-classic-percentage {
-	width: 28px;
-	text-align: right;
-	font-size: 9px;
-	font-weight: 600;
-	color: var(--bloom-text-muted, rgba(255, 255, 255, 0.55));
-	font-variant-numeric: tabular-nums;
-}
-
-.cc-classic-slider-row:hover .cc-classic-percentage {
-	color: var(--bloom-text, rgba(255, 255, 255, 0.85));
-}
-
-.cc-classic-input {
-	position: absolute;
-	top: -6px;
-	left: 0;
-	width: 100%;
+.cc-qs-footer-btn svg {
+	width: 18px;
 	height: 18px;
-	opacity: 0;
-	cursor: pointer;
-	z-index: 4;
-	margin: 0;
 }
 
 /* Light Mode overrides for Notch App components */
@@ -2155,7 +2041,6 @@ img {
 
 .light-mode .volume-slider-bar,
 .light-mode .brightness-slider-bar,
-.light-mode .cc-classic-slider,
 .light-mode .slider-track-premium {
 	background: rgba(0, 0, 0, 0.12);
 }
@@ -2164,9 +2049,6 @@ img {
 	background: rgba(0, 0, 0, 0.18);
 }
 
-.light-mode .cc-classic-slider-row svg {
-	color: var(--bloom-text);
-}
 
 /* ===== Immersive Media Player (iPhone Dynamic Island style) ===== */
 

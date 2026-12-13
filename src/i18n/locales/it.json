@@ -139,11 +139,11 @@
 			"volume": "Indicatore volume",
 			"volumeDesc": "Overlay del volume di Bloom",
 			"volumeEdge": "Mostra al passaggio sul bordo",
-			"volumeEdgeDesc": "Compare scorrendo dal bordo sinistro",
+			"volumeEdgeDesc": "Appare dal bordo superiore, a sinistra del notch",
 			"brightness": "Indicatore luminosità",
 			"brightnessDesc": "Overlay della luminosità di Bloom",
 			"brightnessEdge": "Mostra al passaggio sul bordo",
-			"brightnessEdgeDesc": "Compare scorrendo dal bordo destro"
+			"brightnessEdgeDesc": "Appare dal bordo superiore, a destra del notch"
 		},
 		"about": {
 			"version": "Versione {{version}}",
@@ -245,7 +245,9 @@
 			"notchMode": "Modalità Notch",
 			"cycleNotchMode": "Cambia modalità notch: {{fixed}} / {{smart}} / {{peek}}",
 			"focusDnd": "Full immersion / Non disturbare: {{state}}",
+			"doNotDisturb": "Non disturbare",
 			"energySaver": "Risparmio energetico: {{state}} — Clicca per aprire le impostazioni",
+			"energySaverLabel": "Risparmio energetico",
 			"systemTray": "Area di notifica",
 			"notificationCenter": "Centro notifiche",
 			"bloomSettings": "Impostazioni di Bloom",

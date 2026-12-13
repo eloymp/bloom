@@ -189,11 +189,11 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `settings.overlays.volume` | Volume HUD |
 | `settings.overlays.volumeDesc` | Bloom volume overlay |
 | `settings.overlays.volumeEdge` | Show on Edge Hover |
-| `settings.overlays.volumeEdgeDesc` | Slide in from left edge |
+| `settings.overlays.volumeEdgeDesc` | Appears from the top edge, left of the notch |
 | `settings.overlays.brightness` | Brightness HUD |
 | `settings.overlays.brightnessDesc` | Bloom brightness overlay |
 | `settings.overlays.brightnessEdge` | Show on Edge Hover |
-| `settings.overlays.brightnessEdgeDesc` | Slide in from right edge |
+| `settings.overlays.brightnessEdgeDesc` | Appears from the top edge, right of the notch |
 
 ## Settings → About
 
@@ -340,7 +340,9 @@ This page is generated from the [current English catalog](../src/i18n/locales/en
 | `notch.commandCenter.notchMode` | Notch Mode |
 | `notch.commandCenter.cycleNotchMode` | Cycle notch mode: {{fixed}} / {{smart}} / {{peek}} |
 | `notch.commandCenter.focusDnd` | Focus / DND: {{state}} |
+| `notch.commandCenter.doNotDisturb` | Do not disturb |
 | `notch.commandCenter.energySaver` | Energy Saver: {{state}} — Click to open Settings |
+| `notch.commandCenter.energySaverLabel` | Energy saver |
 | `notch.commandCenter.systemTray` | System Tray |
 | `notch.commandCenter.notificationCenter` | Notification Center |
 | `notch.commandCenter.bloomSettings` | Bloom Settings |

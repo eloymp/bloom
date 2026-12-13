@@ -2127,6 +2127,9 @@ static MH_LAST_RIGHT_EDGE_HOVER: AtomicI32 = AtomicI32::new(-1);
 static MH_DOCK_EXPIRY_MS: AtomicI64 = AtomicI64::new(0);
 static MH_TOPBAR_EXPIRY_MS: AtomicI64 = AtomicI64::new(0);
 static MH_LEFT_EXPIRY_MS: AtomicI64 = AtomicI64::new(0);
+// When the cursor reached each HUD's stretch of the top edge (0 = not there).
+static MH_VOLUME_TOP_ENTER_MS: AtomicI64 = AtomicI64::new(0);
+static MH_BRIGHTNESS_TOP_ENTER_MS: AtomicI64 = AtomicI64::new(0);
 static MH_RIGHT_EXPIRY_MS: AtomicI64 = AtomicI64::new(0);
 static MH_LAST_MONITOR_UPDATE_MS: AtomicI64 = AtomicI64::new(0);
 static MH_CACHED_MON_POS: Mutex<Option<(i32, i32)>> = Mutex::new(None);
@@ -2782,6 +2785,12 @@ fn setup_top_edge_watchdog(app_handle: AppHandle) {
         }
         let fg_fs = CURRENT_FOREGROUND_FULLSCREEN.load(Ordering::Relaxed);
         update_main_interaction(&app_handle, pt, now_ms(), fg_fs);
+        // A resting cursor must also be able to complete a top HUD's dwell.
+        if MH_VOLUME_TOP_ENTER_MS.load(Ordering::Relaxed) != 0
+            || MH_BRIGHTNESS_TOP_ENTER_MS.load(Ordering::Relaxed) != 0
+        {
+            process_mouse_position(&app_handle, pt);
+        }
     });
 }
 
@@ -3109,6 +3118,66 @@ unsafe fn dock_takes_press(point: windows::Win32::Foundation::POINT) -> bool {
     inside
 }
 
+// The volume and brightness HUDs hang from the top edge, centred at these
+// fractions of the screen width. Must match HUD_BAR_* and *_HUD_CENTER in
+// Overlay.tsx (CSS px before `bloom-scale`).
+const TOP_HUD_WIDTH: f64 = 260.0;
+const TOP_HUD_HEIGHT: f64 = 40.0;
+const VOLUME_HUD_CENTER: f64 = 0.25;
+const BRIGHTNESS_HUD_CENTER: f64 = 0.75;
+// How long the cursor must rest on a HUD's stretch of the top edge before it
+// shows, so heading for a maximized window's tabs does not pop it.
+const TOP_HUD_DWELL_MS: i64 = 250;
+// How long a HUD counts as hovered after the cursor leaves it, to ride out
+// jitter along its border; it closes right after.
+const TOP_HUD_GRACE_MS: i64 = 80;
+
+/// A top HUD's rectangle on the primary monitor, in physical pixels.
+fn top_hud_rect(app_handle: &AppHandle, center: f64) -> Option<(i32, i32, i32, i32)> {
+    let monitor = app_handle.primary_monitor().ok().flatten()?;
+    let sc = crate::state::webview_scale("overlay", monitor.scale_factor())
+        * crate::utils::get_bloom_scale(app_handle);
+    let size = monitor.size();
+    let pos = monitor.position();
+    let width = (TOP_HUD_WIDTH * sc) as i32;
+    let height = (TOP_HUD_HEIGHT * sc) as i32;
+    let x = pos.x + (size.width as f64 * center) as i32 - width / 2;
+    Some((x, pos.y, width, height))
+}
+
+fn point_in_rect(
+    cursor: windows::Win32::Foundation::POINT,
+    rect: Option<(i32, i32, i32, i32)>,
+) -> bool {
+    rect.is_some_and(|(x, y, w, h)| {
+        cursor.x >= x && cursor.x <= x + w && cursor.y >= y && cursor.y <= y + h
+    })
+}
+
+/// True once the cursor has rested on a HUD's stretch of the top edge for
+/// TOP_HUD_DWELL_MS. The watchdog in setup_top_edge_watchdog re-runs this
+/// while the cursor is still, since the mouse hook only fires on movement.
+fn top_hud_armed(
+    enter: &AtomicI64,
+    cursor: windows::Win32::Foundation::POINT,
+    mon_y: i32,
+    rect: Option<(i32, i32, i32, i32)>,
+    now: i64,
+) -> bool {
+    let on_edge = cursor.y <= mon_y + 2
+        && rect.is_some_and(|(x, _, w, _)| cursor.x >= x && cursor.x <= x + w);
+    if !on_edge {
+        enter.store(0, Ordering::Relaxed);
+        return false;
+    }
+    let since = enter.load(Ordering::Relaxed);
+    if since == 0 {
+        enter.store(now, Ordering::Relaxed);
+        return false;
+    }
+    now - since >= TOP_HUD_DWELL_MS
+}
+
 fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Foundation::POINT) {
     if SHUTTING_DOWN.load(Ordering::Relaxed) {
         return;
@@ -3161,12 +3230,7 @@ fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Founda
             }
         }
 
-        let cached_pos = MH_CACHED_MON_POS.lock().unwrap().unwrap_or((0, 0));
-        let cached_size = MH_CACHED_MON_SIZE.lock().unwrap().unwrap_or((1920, 1080));
-        let mon_x = cached_pos.0;
-        let mon_y = cached_pos.1;
-        let mon_w = cached_size.0 as i32;
-        let mon_h = cached_size.1 as i32;
+        let mon_y = MH_CACHED_MON_POS.lock().unwrap().unwrap_or((0, 0)).1;
 
         let fg_fs = CURRENT_FOREGROUND_FULLSCREEN.load(Ordering::Relaxed);
 
@@ -3183,40 +3247,20 @@ fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Founda
             cursor.x >= rx && cursor.x <= rx + rw && cursor.y >= ry && cursor.y <= ry + rh
         });
 
-        // --- Left Edge (Volume) ---
+        let volume_rect = top_hud_rect(app_handle, VOLUME_HUD_CENTER);
+        let brightness_rect = top_hud_rect(app_handle, BRIGHTNESS_HUD_CENTER);
+
+        // --- Top edge, left of the notch (Volume) ---
         if !fg_fs {
-            let at_left_edge =
-                cursor.x <= (mon_x + 8) && cursor.y >= mon_y && cursor.y <= (mon_y + mon_h);
+            let armed = top_hud_armed(&MH_VOLUME_TOP_ENTER_MS, cursor, mon_y, volume_rect, now);
+            // Once shown, the bar stays while the cursor is over it, so it
+            // can be dragged and its mixer button clicked.
+            let over_card = !in_mixer
+                && MH_LAST_LEFT_EDGE_HOVER.load(Ordering::Relaxed) == 1
+                && point_in_rect(cursor, volume_rect);
 
-            // The collapsed card extends past the 8px edge band, so once the
-            // edge hover is established, keep it alive while the cursor is
-            // over the card too (otherwise pausing on the mixer button lets
-            // the hover expire and the HUD hides mid-click).
-            let over_card = !at_left_edge
-                && !in_mixer
-                && MH_LAST_LEFT_EDGE_HOVER.load(Ordering::Relaxed) != 0
-                && app_handle
-                    .primary_monitor()
-                    .ok()
-                    .flatten()
-                    .is_some_and(|m| {
-                        let bloom_scale = crate::utils::get_bloom_scale(app_handle);
-                        let ms = m.size();
-                        let mp = m.position();
-                        let sc =
-                            crate::state::webview_scale("overlay", m.scale_factor()) * bloom_scale;
-                        let nw = (42.0 * sc) as i32;
-                        let nh = (196.0 * sc) as i32;
-                        let nx = mp.x;
-                        let ny = mp.y + (ms.height as i32 / 2) - (nh / 2);
-                        cursor.x >= nx
-                            && cursor.x <= nx + nw
-                            && cursor.y >= ny
-                            && cursor.y <= ny + nh
-                    });
-
-            if at_left_edge || in_mixer || over_card {
-                MH_LEFT_EXPIRY_MS.store(now + 500, Ordering::Relaxed);
+            if armed || in_mixer || over_card {
+                MH_LEFT_EXPIRY_MS.store(now + TOP_HUD_GRACE_MS, Ordering::Relaxed);
             }
 
             let final_left_hover = now < MH_LEFT_EXPIRY_MS.load(Ordering::Relaxed);
@@ -3227,6 +3271,7 @@ fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Founda
                 MH_LAST_LEFT_EDGE_HOVER.store(new_val, Ordering::Relaxed);
             }
         } else {
+            MH_VOLUME_TOP_ENTER_MS.store(0, Ordering::Relaxed);
             let prev = MH_LAST_LEFT_EDGE_HOVER.load(Ordering::Relaxed);
             if prev != 0 {
                 let _ = app_handle.emit("volume-edge-hover", false);
@@ -3234,13 +3279,20 @@ fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Founda
             }
         }
 
-        // --- Right Edge (Brightness) ---
+        // --- Top edge, right of the notch (Brightness) ---
         if !fg_fs {
-            let at_right_edge =
-                cursor.x >= (mon_x + mon_w - 8) && cursor.y >= mon_y && cursor.y <= (mon_y + mon_h);
+            let armed = top_hud_armed(
+                &MH_BRIGHTNESS_TOP_ENTER_MS,
+                cursor,
+                mon_y,
+                brightness_rect,
+                now,
+            );
+            let over_card = MH_LAST_RIGHT_EDGE_HOVER.load(Ordering::Relaxed) == 1
+                && point_in_rect(cursor, brightness_rect);
 
-            if at_right_edge {
-                MH_RIGHT_EXPIRY_MS.store(now + 500, Ordering::Relaxed);
+            if armed || over_card {
+                MH_RIGHT_EXPIRY_MS.store(now + TOP_HUD_GRACE_MS, Ordering::Relaxed);
             }
 
             let final_right_hover = now < MH_RIGHT_EXPIRY_MS.load(Ordering::Relaxed);
@@ -3251,6 +3303,7 @@ fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Founda
                 MH_LAST_RIGHT_EDGE_HOVER.store(new_val, Ordering::Relaxed);
             }
         } else {
+            MH_BRIGHTNESS_TOP_ENTER_MS.store(0, Ordering::Relaxed);
             let prev = MH_LAST_RIGHT_EDGE_HOVER.load(Ordering::Relaxed);
             if prev != 0 {
                 let _ = app_handle.emit("brightness-edge-hover", false);
@@ -3277,39 +3330,10 @@ fn process_mouse_position(app_handle: &AppHandle, cursor: windows::Win32::Founda
                 }
                 MH_LAST_OV_IGNORE.store(1, Ordering::Relaxed);
             } else {
-                // The overlay applies `bloom-scale` as CSS zoom, so the cards
-                // are larger than 42x196 CSS px for non-default scales.
-                let bloom_scale = crate::utils::get_bloom_scale(app_handle);
-                let over_left = in_mixer
-                    || if let Ok(Some(m)) = ov_win.primary_monitor() {
-                        let ms = m.size();
-                        let mp = m.position();
-                        let sc =
-                            crate::state::webview_scale("overlay", m.scale_factor()) * bloom_scale;
-                        let nw = (42.0 * sc) as i32;
-                        let nh = (196.0 * sc) as i32;
-                        let nx = mp.x;
-                        let ny = mp.y + (ms.height as i32 / 2) - (nh / 2);
-                        cursor.x >= nx
-                            && cursor.x <= nx + nw
-                            && cursor.y >= ny
-                            && cursor.y <= ny + nh
-                    } else {
-                        false
-                    };
-
-                let over_right = if let Ok(Some(m)) = ov_win.primary_monitor() {
-                    let ms = m.size();
-                    let mp = m.position();
-                    let sc = crate::state::webview_scale("overlay", m.scale_factor()) * bloom_scale;
-                    let nw = (42.0 * sc) as i32;
-                    let nh = (196.0 * sc) as i32;
-                    let nx = mp.x + ms.width as i32 - nw;
-                    let ny = mp.y + (ms.height as i32 / 2) - (nh / 2);
-                    cursor.x >= nx && cursor.x <= nx + nw && cursor.y >= ny && cursor.y <= ny + nh
-                } else {
-                    false
-                };
+                // The overlay's window region only covers the HUD on screen
+                // (see Overlay.tsx), so these rects take clicks only there.
+                let over_left = in_mixer || point_in_rect(cursor, volume_rect);
+                let over_right = point_in_rect(cursor, brightness_rect);
 
                 let should_ignore = !(over_left || over_right);
                 let prev = MH_LAST_OV_IGNORE.load(Ordering::Relaxed);

@@ -36,7 +36,10 @@ interface AudioSession {
 
 // Sliders can unmount or lose focus while a drag is in progress. Always drop
 // their document listeners so an old slider cannot keep sending changes.
-function useMouseSliderDrag(onMove: (clientY: number) => void, onEnd?: () => void) {
+function useMouseSliderDrag(
+	onMove: (clientY: number, clientX: number) => void,
+	onEnd?: () => void
+) {
 	const moveRef = useRef(onMove);
 	const endRef = useRef(onEnd);
 	const cleanupRef = useRef<(() => void) | null>(null);
@@ -45,10 +48,10 @@ function useMouseSliderDrag(onMove: (clientY: number) => void, onEnd?: () => voi
 
 	useEffect(() => () => cleanupRef.current?.(), []);
 
-	return (clientY: number) => {
+	return (clientY: number, clientX = 0) => {
 		cleanupRef.current?.();
-		moveRef.current(clientY);
-		const handleMove = (event: MouseEvent) => moveRef.current(event.clientY);
+		moveRef.current(clientY, clientX);
+		const handleMove = (event: MouseEvent) => moveRef.current(event.clientY, event.clientX);
 		const cleanup = () => {
 			document.removeEventListener("mousemove", handleMove);
 			document.removeEventListener("mouseup", cleanup);
@@ -181,10 +184,18 @@ const MIXER_MAX_PANEL_WIDTH =
 	MIXER_PANEL_PADDING * 2 +
 	MIXER_MAX_COLUMNS * MIXER_COLUMN_WIDTH +
 	(MIXER_MAX_COLUMNS - 1) * MIXER_COLUMN_GAP;
-// A HUD card's size in CSS px before `bloom-scale`; the backend's edge
-// hit-testing uses the same 42x196.
-const HUD_CARD_WIDTH = 42;
-const HUD_CARD_HEIGHT = 196;
+// The volume and brightness HUDs hang from the top edge, volume at a quarter
+// of the screen width and brightness at three quarters. Sizes are CSS px
+// before `bloom-scale`; the backend's hit-testing uses the same geometry
+// (see `top_hud_rect` in services.rs).
+const HUD_BAR_WIDTH = 260;
+const HUD_BAR_HEIGHT = 40;
+const VOLUME_HUD_CENTER = 0.25;
+const BRIGHTNESS_HUD_CENTER = 0.75;
+// The per-app mixer drops down below the volume bar.
+const MIXER_DROP_HEIGHT = 180;
+// How long a hover-opened HUD stays after the cursor leaves it.
+const HUD_LEAVE_DELAY_MS = 120;
 
 // Last fetched session list, so reopening the mixer renders at the right width
 // immediately instead of growing out of the empty-state width.
@@ -212,9 +223,6 @@ function VolumeNotch({
 	const [sessions, setSessions] = useState<AudioSession[]>(lastKnownSessions);
 	const [sessionsLoaded, setSessionsLoaded] = useState(false);
 	const [sessionsError, setSessionsError] = useState(false);
-	const [showPercentage, setShowPercentage] = useState(false);
-	const percentageTimeoutRef = useRef<any>(null);
-
 	// Panel width follows the app count (empty state keeps room for the message).
 	const mixerColumns =
 		sessions.length === 0 ? MIXER_EMPTY_COLUMNS : Math.min(sessions.length, MIXER_MAX_COLUMNS);
@@ -222,16 +230,6 @@ function VolumeNotch({
 		MIXER_PANEL_PADDING * 2 +
 		mixerColumns * MIXER_COLUMN_WIDTH +
 		(mixerColumns - 1) * MIXER_COLUMN_GAP;
-
-	// Flash the percentage in place of the icon whenever the volume changes.
-	useEffect(() => {
-		setShowPercentage(true);
-		if (percentageTimeoutRef.current) clearTimeout(percentageTimeoutRef.current);
-		percentageTimeoutRef.current = setTimeout(() => setShowPercentage(false), 1200);
-		return () => {
-			if (percentageTimeoutRef.current) clearTimeout(percentageTimeoutRef.current);
-		};
-	}, [volume]);
 
 	// A slider drag can end anywhere (including outside the panel); clear the
 	// drag marker globally so the polling refresh stops preserving its local value.
@@ -363,87 +361,48 @@ function VolumeNotch({
 		[sessions]
 	);
 
-	const handleBarInteraction = (e: React.MouseEvent | React.TouchEvent) => {
+	const volumeFromX = (clientX: number) => {
 		if (!barRef.current) return;
 		const rect = barRef.current.getBoundingClientRect();
-		const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-		const relativeY = rect.bottom - clientY;
-		const newVolume = Math.max(0, Math.min(1, relativeY / rect.height));
-		onVolumeChange(newVolume);
+		onVolumeChange(Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)));
 	};
-
-	const startDrag = useMouseSliderDrag((clientY) => {
-		if (!barRef.current) return;
-		const rect = barRef.current.getBoundingClientRect();
-		const relativeY = rect.bottom - clientY;
-		const newVolume = Math.max(0, Math.min(1, relativeY / rect.height));
-		onVolumeChange(newVolume);
-	});
+	const handleBarInteraction = (e: React.TouchEvent) => volumeFromX(e.touches[0].clientX);
+	const startDrag = useMouseSliderDrag((_clientY, clientX) => volumeFromX(clientX));
 	const handleMouseDown = (e: React.MouseEvent) => {
-		startDrag(e.clientY);
+		startDrag(e.clientY, e.clientX);
 	};
+	const mixerWidth = Math.max(HUD_BAR_WIDTH, mixerPanelWidth);
 
 	return (
 		<motion.div
-			className="volume-notch-wrapper"
-			style={{ transformOrigin: "left center" }}
-			initial={{ scaleX: 0, scaleY: 0.5, opacity: 0, filter: "blur(12px)", y: "-50%" }}
-			animate={{ scaleX: 1, scaleY: 1, opacity: 1, filter: "blur(0px)", y: "-50%" }}
-			exit={
-				mixerExpanded
-					? {
-							// Retract the expanded card as one surface. Scaling X would
-							// squash the app list into the edge.
-							x: -64,
-							opacity: 0,
-							filter: "blur(8px)",
-							y: "-50%",
-							transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] }
-						}
-					: {
-							scaleX: 0,
-							scaleY: 0.8,
-							opacity: 0,
-							filter: "blur(12px)",
-							y: "-50%",
-							transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] }
-						}
-			}
+			className="volume-notch-wrapper top-hud"
+			style={{ transformOrigin: "top center" }}
+			initial={{ scaleY: 0, scaleX: 0.6, opacity: 0, filter: "blur(12px)" }}
+			animate={{ scaleY: 1, scaleX: 1, opacity: 1, filter: "blur(0px)" }}
+			exit={{
+				scaleY: 0,
+				scaleX: 0.8,
+				opacity: 0,
+				filter: "blur(12px)",
+				transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] }
+			}}
 			transition={{ type: "spring", stiffness: 450, damping: 25, mass: 0.7 }}
 		>
-			<EdgeSurface edge="left" />
 			<motion.div
 				ref={shellRef}
-				className="volume-notch"
-				animate={{ width: mixerExpanded ? 42 + mixerPanelWidth : 42 }}
+				className="volume-notch top-hud-shell"
+				initial={false}
+				animate={{
+					width: mixerExpanded ? mixerWidth : HUD_BAR_WIDTH,
+					height: mixerExpanded ? HUD_BAR_HEIGHT + MIXER_DROP_HEIGHT : HUD_BAR_HEIGHT
+				}}
 				transition={{ type: "spring", bounce: 0, duration: 0.35 }}
 				onAnimationComplete={reportPanelBounds}
 			>
-				<motion.div
-					className="volume-notch-content-group"
-					initial={{ opacity: 0, x: -10 }}
-					animate={{ opacity: 1, x: 0 }}
-					exit={{ opacity: 0, x: -5, transition: { duration: 0.15 } }}
-					transition={{ delay: 0.05, duration: 0.2, ease: "easeOut" }}
-				>
-					<div
-						ref={barRef}
-						className="volume-notch-bar"
-						onMouseDown={handleMouseDown}
-						onTouchStart={handleBarInteraction}
-						style={{ cursor: "pointer" }}
-					>
-						<motion.div
-							className="volume-notch-fill"
-							initial={false}
-							animate={{ height: isMuted ? "0%" : `${percentage}%` }}
-							transition={{ type: "spring", stiffness: 300, damping: 35 }}
-						/>
-					</div>
+				<EdgeSurface edge="top" />
+				<div className="top-hud-row">
 					<button
-						className={`volume-notch-action ${mixerExpanded ? "active" : ""} ${
-							showPercentage ? "showing-percent" : ""
-						}`}
+						className={`volume-notch-action ${mixerExpanded ? "active" : ""}`}
 						onClick={(e) => {
 							e.stopPropagation();
 							onMixerExpandedChange(!mixerExpanded);
@@ -451,34 +410,39 @@ function VolumeNotch({
 						title={t("overlay.volume.mixer")}
 					>
 						<span className="volume-notch-action-icon">
-							<SpeakerIcon size={16} muted={isMuted} />
+							<SpeakerIcon size={18} muted={isMuted} />
 						</span>
 						<span className="volume-notch-action-mixer">
-							<MixerIcon size={16} />
+							<MixerIcon size={18} />
 						</span>
-						<span className="volume-notch-action-percent">{isMuted ? "0%" : `${percentage}%`}</span>
 					</button>
-				</motion.div>
+					<div
+						ref={barRef}
+						className="top-hud-bar"
+						onMouseDown={handleMouseDown}
+						onTouchStart={handleBarInteraction}
+					>
+						<motion.div
+							className="top-hud-fill"
+							initial={false}
+							animate={{ width: isMuted ? "0%" : `${percentage}%` }}
+							transition={{ type: "spring", stiffness: 300, damping: 35 }}
+						/>
+					</div>
+					<span className="top-hud-percent">{isMuted ? "0%" : `${percentage}%`}</span>
+				</div>
 
 				<AnimatePresence>
 					{mixerExpanded && (
 						<motion.div
 							className="volume-mixer-panel"
-							style={{ width: mixerPanelWidth }}
 							initial={{ opacity: 0 }}
 							animate={{ opacity: 1 }}
-							exit={{
-								opacity: 0,
-								x: -18,
-								transition: {
-									x: { duration: 0.28, ease: [0.32, 0.72, 0, 1] },
-									opacity: { duration: 0.18, delay: 0.1 }
-								}
-							}}
+							exit={{ opacity: 0, transition: { duration: 0.15 } }}
 						>
 							<div
 								className="volume-mixer-list"
-								style={{ gridTemplateColumns: `repeat(${mixerColumns}, 1fr)` }}
+								style={{ gridTemplateColumns: `repeat(${mixerColumns}, ${MIXER_COLUMN_WIDTH}px)` }}
 							>
 								{sessions.length === 0 ? (
 									<div className="volume-mixer-empty">
@@ -537,69 +501,55 @@ function BrightnessNotch({
 }) {
 	const barRef = useRef<HTMLDivElement>(null);
 
-	const handleBarInteraction = (e: React.MouseEvent | React.TouchEvent) => {
+	const brightnessFromX = (clientX: number) => {
 		if (!barRef.current) return;
 		const rect = barRef.current.getBoundingClientRect();
-		const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-		const relativeY = rect.bottom - clientY;
-		const newBrightness = Math.max(0, Math.min(100, (relativeY / rect.height) * 100));
-		onBrightnessChange(newBrightness);
+		onBrightnessChange(Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)));
 	};
-
-	const startDrag = useMouseSliderDrag((clientY) => {
-		if (!barRef.current) return;
-		const rect = barRef.current.getBoundingClientRect();
-		const relativeY = rect.bottom - clientY;
-		const newBrightness = Math.max(0, Math.min(100, (relativeY / rect.height) * 100));
-		onBrightnessChange(newBrightness);
-	});
+	const startDrag = useMouseSliderDrag((_clientY, clientX) => brightnessFromX(clientX));
 	const handleMouseDown = (e: React.MouseEvent) => {
-		startDrag(e.clientY);
+		startDrag(e.clientY, e.clientX);
 	};
 
 	return (
 		<motion.div
-			className="brightness-notch-wrapper"
-			style={{ transformOrigin: "right center" }}
-			initial={{ scaleX: 0, scaleY: 0.5, opacity: 0, filter: "blur(12px)", y: "-50%" }}
-			animate={{ scaleX: 1, scaleY: 1, opacity: 1, filter: "blur(0px)", y: "-50%" }}
+			className="brightness-notch-wrapper top-hud"
+			style={{ transformOrigin: "top center" }}
+			initial={{ scaleY: 0, scaleX: 0.6, opacity: 0, filter: "blur(12px)" }}
+			animate={{ scaleY: 1, scaleX: 1, opacity: 1, filter: "blur(0px)" }}
 			exit={{
-				scaleX: 0,
-				scaleY: 0.8,
+				scaleY: 0,
+				scaleX: 0.8,
 				opacity: 0,
 				filter: "blur(12px)",
-				y: "-50%",
 				transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] }
 			}}
 			transition={{ type: "spring", stiffness: 450, damping: 25, mass: 0.7 }}
 		>
-			<div className="brightness-notch">
-				<EdgeSurface edge="right" />
-				<motion.div
-					className="brightness-notch-content-group"
-					initial={{ opacity: 0, x: 10 }}
-					animate={{ opacity: 1, x: 0 }}
-					exit={{ opacity: 0, x: 5, transition: { duration: 0.15 } }}
-					transition={{ delay: 0.05, duration: 0.2, ease: "easeOut" }}
-				>
-					<div
-						ref={barRef}
-						className="brightness-notch-bar"
-						onMouseDown={handleMouseDown}
-						onTouchStart={handleBarInteraction}
-						style={{ cursor: "pointer" }}
-					>
-						<motion.div
-							className="brightness-notch-fill"
-							initial={false}
-							animate={{ height: `${brightness}%` }}
-							transition={{ type: "spring", stiffness: 300, damping: 35 }}
-						/>
-					</div>
+			<div
+				className="brightness-notch top-hud-shell"
+				style={{ width: HUD_BAR_WIDTH, height: HUD_BAR_HEIGHT }}
+			>
+				<EdgeSurface edge="top" />
+				<div className="top-hud-row">
 					<div className="brightness-notch-icon">
 						<SunIcon brightness={brightness} />
 					</div>
-				</motion.div>
+					<div
+						ref={barRef}
+						className="top-hud-bar"
+						onMouseDown={handleMouseDown}
+						onTouchStart={(e) => brightnessFromX(e.touches[0].clientX)}
+					>
+						<motion.div
+							className="top-hud-fill"
+							initial={false}
+							animate={{ width: `${brightness}%` }}
+							transition={{ type: "spring", stiffness: 300, damping: 35 }}
+						/>
+					</div>
+					<span className="top-hud-percent">{Math.round(brightness)}%</span>
+				</div>
 			</div>
 		</motion.div>
 	);
@@ -616,6 +566,15 @@ function OverlayApp() {
 
 	type Mode = "idle" | "volume" | "brightness" | "splash" | "onboarding";
 	const [mode, setMode] = useState<Mode>("idle");
+	// The HUD on screen, kept through its exit animation. Only its zone is
+	// part of the window region, so a hidden HUD never takes clicks meant for
+	// the title bars and tabs along the top edge.
+	const [volumeShown, setVolumeShown] = useState(false);
+	const [brightnessShown, setBrightnessShown] = useState(false);
+	useEffect(() => {
+		if (mode === "volume") setVolumeShown(true);
+		if (mode === "brightness") setBrightnessShown(true);
+	}, [mode]);
 
 	// Volume state
 	const [volume, setVolume] = useState(0.5);
@@ -802,10 +761,9 @@ function OverlayApp() {
 				if (timeoutRef.current) clearTimeout(timeoutRef.current);
 			} else {
 				if (timeoutRef.current) clearTimeout(timeoutRef.current);
-				timeoutRef.current = setTimeout(
-					() => setMode("idle"),
-					mixerExpandedRef.current ? 700 : 1500
-				);
+				// Close as soon as the cursor leaves the bar (the backend already
+				// allows a short grace for jitter).
+				timeoutRef.current = setTimeout(() => setMode("idle"), HUD_LEAVE_DELAY_MS);
 			}
 		});
 
@@ -825,7 +783,7 @@ function OverlayApp() {
 				if (timeoutRef.current) clearTimeout(timeoutRef.current);
 			} else {
 				if (timeoutRef.current) clearTimeout(timeoutRef.current);
-				timeoutRef.current = setTimeout(() => setMode("idle"), 1500);
+				timeoutRef.current = setTimeout(() => setMode("idle"), HUD_LEAVE_DELAY_MS);
 			}
 		});
 
@@ -964,8 +922,6 @@ function OverlayApp() {
 		[resetHideTimeout, sendBrightness]
 	);
 
-	const isLeft = mode === "volume";
-
 	const sendOverlayRegion = useMemo(
 		() =>
 			createRegionSender((rects) => {
@@ -988,19 +944,21 @@ function OverlayApp() {
 			return;
 		}
 		const pad = 24 * scale;
-		const cardWidth = HUD_CARD_WIDTH * scale;
-		const cardHeight = HUD_CARD_HEIGHT * scale;
-		const leftWidth =
-			(mixerExpanded ? HUD_CARD_WIDTH + MIXER_MAX_PANEL_WIDTH : HUD_CARD_WIDTH) * scale;
-		const zone = (x: number, w: number): RegionRect => ({
-			x,
-			y: (height - cardHeight) / 2 - pad,
-			width: w,
-			height: cardHeight + pad * 2
+		// Each HUD's home zone at the top, its full size (and the widest mixer
+		// below the volume bar), so a bar scaling in is never clipped.
+		const volumeWidth = Math.max(HUD_BAR_WIDTH, MIXER_MAX_PANEL_WIDTH) * scale;
+		const volumeHeight = (mixerExpanded ? HUD_BAR_HEIGHT + MIXER_DROP_HEIGHT : HUD_BAR_HEIGHT) * scale;
+		const zone = (center: number, w: number, h: number): RegionRect => ({
+			x: width * center - w / 2 - pad,
+			y: 0,
+			width: w + pad * 2,
+			height: h + pad
 		});
 		sendOverlayRegion([
-			zone(0, leftWidth + pad),
-			zone(width - cardWidth - pad, cardWidth + pad),
+			...(volumeShown ? [zone(VOLUME_HUD_CENTER, volumeWidth, volumeHeight)] : []),
+			...(brightnessShown
+				? [zone(BRIGHTNESS_HUD_CENTER, HUD_BAR_WIDTH * scale, HUD_BAR_HEIGHT * scale)]
+				: []),
 			...measureElements([
 				[".volume-notch-wrapper", 24],
 				[".volume-mixer-panel", 24],
@@ -1046,41 +1004,44 @@ function OverlayApp() {
 
 			{/* Volume / Brightness Overlay */}
 			{mode !== "splash" && mode !== "onboarding" && (
-				<div
-					style={{
-						zoom: scale,
-						height: "100%",
-						display: "flex",
-						alignItems: "center",
-						justifyContent: isLeft ? "flex-start" : "flex-end",
-						width: "100%"
-					}}
-				>
-					<AnimatePresence
-						mode="wait"
-						onExitComplete={() => {
-							if (mixerExpandedRef.current) collapseMixer();
-						}}
-					>
-						{mode === "volume" && (
-							<VolumeNotch
-								volume={volume}
-								isMuted={isMuted}
-								onVolumeChange={handleVolumeChange}
-								mixerExpanded={mixerExpanded}
-								onMixerExpandedChange={handleMixerExpandedChange}
-								key="volume-island"
-							/>
-						)}
-						{mode === "brightness" && (
-							<BrightnessNotch
-								brightness={brightness}
-								onBrightnessChange={handleBrightnessChange}
-								key="brightness-island"
-							/>
-						)}
-					</AnimatePresence>
-				</div>
+				<>
+					{/* Each HUD keeps its own spot, so one closing never shows
+					    on the other's side. */}
+					<div className="top-hud-anchor" style={{ left: `${VOLUME_HUD_CENTER * 100}%` }}>
+						<div style={{ zoom: scale }}>
+							<AnimatePresence
+								onExitComplete={() => {
+									if (mixerExpandedRef.current) collapseMixer();
+									setVolumeShown(false);
+								}}
+							>
+								{mode === "volume" && (
+									<VolumeNotch
+										volume={volume}
+										isMuted={isMuted}
+										onVolumeChange={handleVolumeChange}
+										mixerExpanded={mixerExpanded}
+										onMixerExpandedChange={handleMixerExpandedChange}
+										key="volume-island"
+									/>
+								)}
+							</AnimatePresence>
+						</div>
+					</div>
+					<div className="top-hud-anchor" style={{ left: `${BRIGHTNESS_HUD_CENTER * 100}%` }}>
+						<div style={{ zoom: scale }}>
+							<AnimatePresence onExitComplete={() => setBrightnessShown(false)}>
+								{mode === "brightness" && (
+									<BrightnessNotch
+										brightness={brightness}
+										onBrightnessChange={handleBrightnessChange}
+										key="brightness-island"
+									/>
+								)}
+							</AnimatePresence>
+						</div>
+					</div>
+				</>
 			)}
 		</div>
 	);

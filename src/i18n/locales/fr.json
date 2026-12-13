@@ -140,11 +140,11 @@
       "volume": "Indicateur de volume",
       "volumeDesc": "Afficher le volume avec Bloom",
       "volumeEdge": "Afficher au survol du bord",
-      "volumeEdgeDesc": "Glisse depuis le bord gauche",
+      "volumeEdgeDesc": "Apparaît depuis le bord supérieur, à gauche du Notch",
       "brightness": "Indicateur de luminosité",
       "brightnessDesc": "Afficher la luminosité avec Bloom",
       "brightnessEdge": "Afficher au survol du bord",
-      "brightnessEdgeDesc": "Glisse depuis le bord droit"
+      "brightnessEdgeDesc": "Apparaît depuis le bord supérieur, à droite du Notch"
     },
     "about": {
       "version": "Version {{version}}",
@@ -246,7 +246,9 @@
       "notchMode": "Mode du Notch",
       "cycleNotchMode": "Changer le mode du Notch : {{fixed}} / {{smart}} / {{peek}}",
       "focusDnd": "Concentration / Ne pas déranger : {{state}}",
+      "doNotDisturb": "Ne pas déranger",
       "energySaver": "Économiseur d’énergie : {{state}} — Cliquez pour ouvrir les paramètres",
+      "energySaverLabel": "Économiseur d’énergie",
       "systemTray": "Zone de notification",
       "notificationCenter": "Centre de notifications",
       "bloomSettings": "Paramètres de Bloom",
